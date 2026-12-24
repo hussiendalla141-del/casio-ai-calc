@@ -1,0 +1,2997 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1019" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <title>Casio ClassWiz AI — الحاسبة العلمية الذكية</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --calc-body: linear-gradient(160deg, #2b2f38 0%, #1c1f26 55%, #16181e 100%);
+      --lcd-bg: #dbe5d5;
+      --lcd-bg-dark: #101916;
+      --lcd-ink: #122117;
+      --lcd-ink-dark: #8ef0b2;
+      --lcd-border: #8c9689;
+      --key-num: linear-gradient(180deg, #f3f5f8 0%, #d8dde6 100%);
+      --key-num-text: #141923;
+      --key-sci: linear-gradient(180deg, #3c4250 0%, #2a2f3a 100%);
+      --key-sci-text: #f3f6fb;
+      --key-op: linear-gradient(180deg, #d7dce4 0%, #bcc4d0 100%);
+      --key-shift: linear-gradient(180deg, #f5b942 0%, #d89614 100%);
+      --key-alpha: linear-gradient(180deg, #e0657e 0%, #b93652 100%);
+      --key-ac: linear-gradient(180deg, #e25f45 0%, #b83b24 100%);
+      --key-exe: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      --accent: #3b82f6;
+      --accent-2: #4f46e5;
+      --app-bg:
+        radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.14), transparent 32%),
+        radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.16), transparent 35%),
+        linear-gradient(180deg, #0b1019 0%, #111827 100%);
+      --calc-brand-text: #ffffff;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--app-bg);
+      color: #e5e7eb;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+
+    .casio-shell {
+      background: var(--calc-body);
+      box-shadow:
+        0 28px 60px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .solar-cell {
+      background: repeating-linear-gradient(
+        90deg,
+        #2b221e 0px,
+        #2b221e 16px,
+        #4c3d35 16px,
+        #4c3d35 18px
+      );
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    .lcd-screen {
+      background: var(--lcd-bg);
+      color: var(--lcd-ink);
+      border: 3px solid #12151a;
+      box-shadow:
+        inset 0 3px 12px rgba(20, 32, 24, 0.25),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.25),
+        0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .lcd-screen.lcd-dark {
+      background: var(--lcd-bg-dark);
+      color: var(--lcd-ink-dark);
+      box-shadow:
+        inset 0 3px 14px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(142, 240, 178, 0.15);
+    }
+
+    .lcd-grid-pattern {
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+      background-size: 6px 6px;
+    }
+
+    .lcd-screen.lcd-dark .lcd-grid-pattern {
+      background-image:
+        linear-gradient(to right, rgba(142, 240, 178, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(142, 240, 178, 0.035) 1px, transparent 1px);
+    }
+
+    .c-btn {
+      position: relative;
+      border: 1px solid rgba(0,0,0,0.45);
+      box-shadow: 0 3px 0 rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.22);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+    }
+    .c-btn:hover { filter: brightness(1.06); }
+    .c-btn:active, .c-btn.pressed {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.6), inset 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .c-num { background: var(--key-num); color: var(--key-num-text); }
+    .c-sci { background: var(--key-sci); color: var(--key-sci-text); }
+    .c-op { background: var(--key-op); color: #161b26; }
+    .c-shift { background: var(--key-shift); color: #2b1d02; font-weight: 800; }
+    .c-alpha { background: var(--key-alpha); color: #fff; font-weight: 700; }
+    .c-ac { background: var(--key-ac); color: #fff; font-weight: 700; }
+    .c-exe { background: var(--key-exe); color: #fff; font-weight: 700; }
+
+    .lbl-shift { color: #f6c453; font-size: 9px; font-weight: 700; line-height: 1; }
+    .lbl-alpha { color: #fb7185; font-size: 9px; font-weight: 700; line-height: 1; }
+
+    .glass-panel {
+      background: rgba(20, 25, 36, 0.84);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+
+    .tab-pill {
+      transition: all 0.16s ease;
+    }
+    .tab-pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.32);
+    }
+    .theme-swatch {
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .theme-swatch:hover { transform: scale(1.04); }
+    .theme-swatch.active { border-color: var(--accent) !important; box-shadow: 0 0 0 2px var(--accent); }
+    .casio-brand-title { color: var(--calc-brand-text); }
+
+    .mode-badge {
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .lcd-screen .mode-badge.active-ind {
+      background: #122117;
+      color: #dbe5d5;
+    }
+    .lcd-screen.lcd-dark .mode-badge.active-ind {
+      background: #8ef0b2;
+      color: #101916;
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      background: currentColor;
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .frac-inline {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      line-height: 1.05;
+      font-size: 0.82em;
+    }
+    .frac-inline .num { border-bottom: 1.5px solid currentColor; padding: 0 3px; }
+    .frac-inline .den { padding: 0 3px; }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+  <!-- Header -->
+  <header class="max-w-7xl mx-auto mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-900/40">
+        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="2" width="16" height="20" rx="2.5"></rect>
+          <rect x="7" y="5" width="10" height="4" rx="1"></rect>
+          <path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
+          <span>CASIO</span>
+          <span class="text-sky-400">ClassWiz fx-991CW</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">AI Edition</span>
+        </h1>
+        <p class="text-xs text-slate-400">حاسبة علمية متكاملة مع حل المعادلات، المصفوفات، الرسوم البيانية ومساعد الذكاء الاصطناعي</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <button id="toggleSoundBtn" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel">الصوت</span>
+      </button>
+      <button id="openThemeModalBtn" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+        <span>🎨</span>
+        <span>الألوان</span>
+      </button>
+      <button id="toggleLcdThemeBtn" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+        <span id="lcdThemeIcon">🌗</span>
+        <span>شاشة LCD</span>
+      </button>
+      <button id="openAiSettingsBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/30 text-xs font-semibold text-indigo-200 flex items-center gap-1.5">
+        <span>✨</span>
+        <span>إعدادات الذكاء الاصطناعي</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mode Switcher Bar -->
+  <nav class="max-w-7xl mx-auto mb-4 overflow-x-auto scroll-thin pb-1">
+    <div id="modeTabs" class="inline-flex items-center gap-1.5 bg-slate-900/80 border border-slate-800 p-1.5 rounded-2xl min-w-max">
+      <button data-mode="calc" class="tab-pill active px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white">🧮 الحساب العلمي</button>
+      <button data-mode="equation" class="tab-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white">📐 حل المعادلات</button>
+      <button data-mode="graph" class="tab-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white">📈 الرسم والجدول</button>
+      <button data-mode="matrix" class="tab-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white">▦ المصفوفات</button>
+      <button data-mode="vector" class="tab-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white">↗ المتجهات</button>
+      <button data-mode="complex" class="tab-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white">ℂ المركبة</button>
+      <button data-mode="stats" class="tab-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white">📊 الإحصاء</button>
+      <button data-mode="dist" class="tab-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white">🔔 التوزيعات</button>
+      <button data-mode="sheet" class="tab-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white">📋 جدول البيانات</button>
+      <button data-mode="basen" class="tab-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white">01 الأنظمة العددية</button>
+      <button data-mode="tools" class="tab-pill px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white">🔄 المحول والثوابت</button>
+    </div>
+  </nav>
+
+  <!-- Main Responsive Layout -->
+  <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left Column: Casio Physical Body (ALWAYS visible on desktop, stacked on mobile) -->
+    <section class="lg:col-span-5 flex justify-center">
+      <div class="casio-shell w-full max-w-[400px] rounded-[28px] p-4 sm:p-5" dir="ltr">
+        <!-- Brand + Solar Cell -->
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div>
+            <div class="casio-brand-title font-extrabold tracking-widest text-base leading-none">CASIO</div>
+            <div class="text-[10px] text-slate-400 font-semibold tracking-wider mt-1">fx-991CW <span class="text-sky-400">CLASSWIZ</span></div>
+          </div>
+          <div class="flex flex-col items-end">
+            <div class="solar-cell w-28 h-6 rounded border border-slate-700/80"></div>
+            <span class="text-[8px] tracking-widest text-slate-500 mt-0.5 uppercase">TWO WAY POWER</span>
+          </div>
+        </div>
+
+        <!-- LCD Display -->
+        <div id="lcdScreen" class="lcd-screen rounded-xl overflow-hidden mb-3.5">
+          <div class="lcd-grid-pattern p-2.5 min-h-[132px] flex flex-col justify-between">
+            <!-- Status Indicators -->
+            <div class="flex items-center justify-between gap-1 text-[10px] mono border-b border-current/15 pb-1">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span id="indShift" class="mode-badge opacity-25">S</span>
+                <span id="indAlpha" class="mode-badge opacity-25">A</span>
+                <span id="indSto" class="mode-badge opacity-25">STO</span>
+                <span id="indMem" class="mode-badge opacity-25">M</span>
+                <span id="indAngle" class="mode-badge active-ind cursor-pointer" title="تغيير وحدة الزاوية">D</span>
+                <span id="indFormat" class="mode-badge active-ind cursor-pointer" title="تغيير تنسيق العرض">NORM</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="indModeName" class="text-[9px] font-bold opacity-80">COMP</span>
+                <span class="text-[9px] opacity-60">Math▲</span>
+              </div>
+            </div>
+
+            <!-- Natural Math Preview & Expression Line -->
+            <div class="py-1 min-h-[46px] overflow-x-auto scroll-thin flex flex-col justify-center gap-0.5">
+              <div id="naturalMathPreview" class="text-xs opacity-75 whitespace-nowrap leading-tight font-semibold"></div>
+              <div id="exprDisplay" class="mono text-lg sm:text-xl font-semibold whitespace-nowrap tracking-tight"></div>
+            </div>
+
+            <!-- Live Preview & Main Result -->
+            <div class="flex items-end justify-between gap-2 border-t border-current/10 pt-1">
+              <button id="copyLcdBtn" class="text-[10px] font-bold opacity-60 hover:opacity-100 underline decoration-dotted shrink-0" title="نسخ النتيجة">COPY</button>
+              <div class="text-right overflow-x-auto scroll-thin">
+                <div id="previewDisplay" class="mono text-[10px] opacity-65 min-h-[14px]"></div>
+                <div id="resultDisplay" class="mono text-2xl sm:text-[26px] font-bold leading-tight whitespace-nowrap">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Variable & AI Action Row -->
+        <div class="flex items-center justify-between gap-1.5 mb-2.5 text-[10px]">
+          <div class="flex items-center gap-1">
+            <button data-action="angle" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold mono">DEG/RAD</button>
+            <button data-action="sd" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-bold mono">S↔D</button>
+            <button data-action="eng" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold mono">ENG</button>
+          </div>
+          <button id="explainCurrentBtn" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white font-bold flex items-center gap-1 shadow">
+            <span>✨</span>
+            <span dir="rtl">اشرح بالذكاء الاصطناعي</span>
+          </button>
+        </div>
+
+        <!-- Top Control Keys (Shift / Alpha / D-Pad / Home / AI) -->
+        <div class="grid grid-cols-5 gap-2 items-center mb-3">
+          <div class="flex flex-col gap-1.5">
+            <button data-action="shift" class="c-btn c-shift rounded-full h-8 text-[10px]">SHIFT</button>
+            <button data-action="alpha" class="c-btn c-alpha rounded-full h-8 text-[10px]">ALPHA</button>
+          </div>
+          <div class="col-span-3 flex justify-center">
+            <div class="relative w-32 h-20 rounded-[24px] bg-slate-900/90 border border-slate-700/80 shadow-inner flex items-center justify-center">
+              <button data-action="cursor-up" class="absolute top-1 left-1/2 -translate-x-1/2 w-10 h-5 text-[10px] text-slate-300 hover:text-white flex items-center justify-center" title="السجل السابق">▲</button>
+              <button data-action="cursor-down" class="absolute bottom-1 left-1/2 -translate-x-1/2 w-10 h-5 text-[10px] text-slate-300 hover:text-white flex items-center justify-center" title="السجل التالي">▼</button>
+              <button data-action="cursor-left" class="absolute left-1 top-1/2 -translate-y-1/2 w-6 h-10 text-[10px] text-slate-300 hover:text-white flex items-center justify-center">◀</button>
+              <button data-action="cursor-right" class="absolute right-1 top-1/2 -translate-y-1/2 w-6 h-10 text-[10px] text-slate-300 hover:text-white flex items-center justify-center">▶</button>
+              <button data-action="eval" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-sky-300 shadow">OK</button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <button data-action="home" class="c-btn c-sci rounded-full h-8 text-[9px] font-bold">HOME</button>
+            <button data-action="vars" class="c-btn c-sci rounded-full h-8 text-[9px] font-bold">VAR</button>
+          </div>
+        </div>
+
+        <!-- Scientific Function Keys (6 x 4 Grid) -->
+        <div class="grid grid-cols-6 gap-1.5 mb-3">
+          <div class="text-center">
+            <div class="lbl-shift h-3">d/dx</div>
+            <button data-insert="deriv(" data-shift="deriv(" class="c-btn c-sci w-full h-8 rounded-lg text-[10px] font-mono">d/dx</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">∫ₐᵇ</div>
+            <button data-insert="integ(" data-shift="integ(" class="c-btn c-sci w-full h-8 rounded-lg text-[11px] font-mono">∫□</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">x!</div>
+            <button data-insert="^-1" data-shift="!" class="c-btn c-sci w-full h-8 rounded-lg text-[11px] font-mono">x⁻¹</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">logₐ</div>
+            <button data-insert="logBase(" data-shift="logBase(" class="c-btn c-sci w-full h-8 rounded-lg text-[10px] font-mono">log□</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">nPr</div>
+            <button data-insert="nCr(" data-shift="nPr(" class="c-btn c-sci w-full h-8 rounded-lg text-[10px] font-mono">nCr</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">abs</div>
+            <button data-insert="abs(" data-shift="abs(" class="c-btn c-sci w-full h-8 rounded-lg text-[10px] font-mono">|x|</button>
+          </div>
+
+          <div class="text-center">
+            <div class="lbl-shift h-3">∛</div>
+            <button data-insert="sqrt(" data-shift="cbrt(" class="c-btn c-sci w-full h-8 rounded-lg text-[12px] font-mono">√□</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">x³</div>
+            <button data-insert="^2" data-shift="^3" class="c-btn c-sci w-full h-8 rounded-lg text-[11px] font-mono">x²</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">ⁿ√</div>
+            <button data-insert="^(" data-shift="nroot(" class="c-btn c-sci w-full h-8 rounded-lg text-[11px] font-mono">xⁿ</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">10ˣ</div>
+            <button data-insert="log(" data-shift="10^(" class="c-btn c-sci w-full h-8 rounded-lg text-[11px] font-mono">log</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">eˣ</div>
+            <button data-insert="ln(" data-shift="exp(" class="c-btn c-sci w-full h-8 rounded-lg text-[11px] font-mono">ln</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-alpha h-3">x</div>
+            <button data-insert="-" data-alpha="x" class="c-btn c-sci w-full h-8 rounded-lg text-[11px] font-mono">(−)</button>
+          </div>
+
+          <div class="text-center">
+            <div class="lbl-shift h-3">sin⁻¹</div>
+            <button data-insert="sin(" data-shift="asin(" data-alpha="A" class="c-btn c-sci w-full h-8 rounded-lg text-[11px] font-mono">sin</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">cos⁻¹</div>
+            <button data-insert="cos(" data-shift="acos(" data-alpha="B" class="c-btn c-sci w-full h-8 rounded-lg text-[11px] font-mono">cos</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">tan⁻¹</div>
+            <button data-insert="tan(" data-shift="atan(" data-alpha="C" class="c-btn c-sci w-full h-8 rounded-lg text-[11px] font-mono">tan</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">sinh</div>
+            <button data-insert="(" data-shift="sinh(" data-alpha="D" class="c-btn c-sci w-full h-8 rounded-lg text-[12px] font-mono">(</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">cosh</div>
+            <button data-insert=")" data-shift="cosh(" data-alpha="E" class="c-btn c-sci w-full h-8 rounded-lg text-[12px] font-mono">)</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">tanh</div>
+            <button data-insert="," data-shift="tanh(" data-alpha="F" class="c-btn c-sci w-full h-8 rounded-lg text-[12px] font-mono">,</button>
+          </div>
+
+          <div class="text-center">
+            <div class="lbl-shift h-3">M−</div>
+            <button data-action="mplus" class="c-btn c-sci w-full h-8 rounded-lg text-[10px] font-mono">M+</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">RCL</div>
+            <button data-action="sto" class="c-btn c-sci w-full h-8 rounded-lg text-[10px] font-mono">STO</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">%</div>
+            <button data-insert="/" data-shift="%" class="c-btn c-sci w-full h-8 rounded-lg text-[11px] font-mono">a/b</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">e</div>
+            <button data-insert="π" data-shift="e" class="c-btn c-sci w-full h-8 rounded-lg text-[12px] font-mono">π</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">Ran#</div>
+            <button data-action="rand" class="c-btn c-sci w-full h-8 rounded-lg text-[9px] font-mono">RAN</button>
+          </div>
+          <div class="text-center">
+            <div class="lbl-shift h-3">x</div>
+            <button data-insert="x" data-alpha="y" class="c-btn c-sci w-full h-8 rounded-lg text-[12px] font-mono italic">x</button>
+          </div>
+        </div>
+
+        <!-- Number Keypad (5 x 4 Grid) -->
+        <div class="grid grid-cols-5 gap-2">
+          <button data-insert="7" class="c-btn c-num h-11 rounded-xl text-lg font-bold mono">7</button>
+          <button data-insert="8" class="c-btn c-num h-11 rounded-xl text-lg font-bold mono">8</button>
+          <button data-insert="9" class="c-btn c-num h-11 rounded-xl text-lg font-bold mono">9</button>
+          <button data-action="del" class="c-btn c-ac h-11 rounded-xl text-xs font-bold">DEL</button>
+          <button data-action="ac" class="c-btn c-ac h-11 rounded-xl text-xs font-bold">AC</button>
+
+          <button data-insert="4" class="c-btn c-num h-11 rounded-xl text-lg font-bold mono">4</button>
+          <button data-insert="5" class="c-btn c-num h-11 rounded-xl text-lg font-bold mono">5</button>
+          <button data-insert="6" class="c-btn c-num h-11 rounded-xl text-lg font-bold mono">6</button>
+          <button data-insert="×" class="c-btn c-op h-11 rounded-xl text-xl font-bold">×</button>
+          <button data-insert="÷" class="c-btn c-op h-11 rounded-xl text-xl font-bold">÷</button>
+
+          <button data-insert="1" class="c-btn c-num h-11 rounded-xl text-lg font-bold mono">1</button>
+          <button data-insert="2" class="c-btn c-num h-11 rounded-xl text-lg font-bold mono">2</button>
+          <button data-insert="3" class="c-btn c-num h-11 rounded-xl text-lg font-bold mono">3</button>
+          <button data-insert="+" class="c-btn c-op h-11 rounded-xl text-xl font-bold">+</button>
+          <button data-insert="-" class="c-btn c-op h-11 rounded-xl text-xl font-bold">−</button>
+
+          <button data-insert="0" class="c-btn c-num h-11 rounded-xl text-lg font-bold mono">0</button>
+          <button data-insert="." class="c-btn c-num h-11 rounded-xl text-xl font-bold mono">.</button>
+          <button data-insert="*10^(" class="c-btn c-num h-11 rounded-xl text-[11px] font-bold mono">×10ˣ</button>
+          <button data-insert="Ans" class="c-btn c-num h-11 rounded-xl text-xs font-bold mono">Ans</button>
+          <button data-action="eval" class="c-btn c-exe h-11 rounded-xl text-sm font-extrabold">EXE</button>
+        </div>
+
+        <div class="mt-3 text-center text-[10px] text-slate-500 mono">
+          Keyboard Ready: Enter • Backspace • Esc • sin/cos/tan • ^ • !
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Dynamic Workspace Panel + AI Tutor -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+      <!-- Dynamic Mode Panel -->
+      <div id="modePanel" class="glass-panel rounded-3xl p-4 sm:p-5">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- AI Math Assistant Panel -->
+      <div class="glass-panel rounded-3xl overflow-hidden flex flex-col">
+        <div class="px-5 py-3.5 bg-gradient-to-l from-indigo-600/20 via-slate-900/60 to-sky-600/20 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center text-white text-sm shadow">✨</div>
+            <div>
+              <h2 class="text-sm font-bold text-white">مساعد الذكاء الاصطناعي الرياضي</h2>
+              <p id="aiEngineStatus" class="text-[11px] text-emerald-400">المحرك المحلي الذكي نشط (يعمل بدون إنترنت أو مفتاح API)</p>
+            </div>
+          </div>
+          <button id="clearAiChatBtn" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">مسح المحادثة</button>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="px-4 pt-3 flex flex-wrap gap-1.5">
+          <button data-ai-prompt="اشرح العملية الحسابية الحالية خطوة بخطوة" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/90 hover:bg-indigo-600/40 text-slate-200 border border-slate-700">شرح النتيجة الحالية</button>
+          <button data-ai-prompt="حل المعادلة 2x^2 - 5x + 2 = 0" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/90 hover:bg-indigo-600/40 text-slate-200 border border-slate-700">حل معادلة تربيعية</button>
+          <button data-ai-prompt="اشتق x^3 + 4x^2 - 2x" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/90 hover:bg-indigo-600/40 text-slate-200 border border-slate-700">اشتقاق دالة</button>
+          <button data-ai-prompt="كامل x^2 من 0 إلى 3" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/90 hover:bg-indigo-600/40 text-slate-200 border border-slate-700">تكامل محدود</button>
+          <button data-ai-prompt="احسب متوسط 12, 18, 25, 30, 45" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/90 hover:bg-indigo-600/40 text-slate-200 border border-slate-700">تحليل إحصائي</button>
+          <button data-ai-prompt="حول 255 إلى ثنائي" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/90 hover:bg-indigo-600/40 text-slate-200 border border-slate-700">تحويل أنظمة عددية</button>
+        </div>
+
+        <!-- Messages -->
+        <div id="aiMessages" class="p-4 space-y-3 max-h-[340px] overflow-y-auto scroll-thin text-sm"></div>
+
+        <!-- Attached Image Preview -->
+        <div id="aiImagePreviewWrap" class="hidden px-3 pt-2 items-center justify-between gap-2 bg-slate-950/40 border-t border-white/10">
+          <div class="flex items-center gap-2">
+            <img id="aiImageThumb" src="" alt="معادلة مرفوعة" class="w-10 h-10 object-cover rounded-lg border border-slate-700" />
+            <span class="text-xs text-sky-300">تم إرفاق صورة المعادلة — اضغط إرسال لتحليلها</span>
+          </div>
+          <button type="button" id="removeAiImageBtn" class="text-xs text-rose-400 hover:text-rose-300 px-2">حذف</button>
+        </div>
+        <!-- Input -->
+        <form id="aiForm" class="p-3 border-t border-white/10 bg-slate-950/40 flex items-center gap-2">
+          <input id="aiImageFile" type="file" accept="image/*" class="hidden" />
+          <button type="button" id="aiUploadImgBtn" title="رفع صورة معادلة (OCR عبر Gemini)" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm shrink-0">📷</button>
+          <button type="button" id="aiVoiceBtn" title="إدخال صوتي بالعربية" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm shrink-0">🎙️</button>
+          <input id="aiInput" type="text" placeholder="اكتب أو انطق سؤالاً رياضياً... مثال: حل المعادلة x^2-9=0" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm font-bold shrink-0">إرسال</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Variable Manager Modal -->
+  <div id="varsModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="glass-panel rounded-3xl p-5 w-full max-w-md border border-white/15">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white">إدارة المتغيرات والذاكرة (A - F, x, y, M)</h3>
+        <button id="closeVarsModal" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div id="varsList" class="grid grid-cols-3 gap-2 mb-4" dir="ltr"></div>
+      <div class="text-xs text-slate-400">اضغط على أي متغير لإدراجه في التعبير الحالي، أو اضغط <span class="text-amber-300 font-bold">STO</span> في الحاسبة لحفظ النتيجة فيه.</div>
+    </div>
+  </div>
+
+  <!-- AI Settings Modal -->
+  <div id="aiSettingsModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="glass-panel rounded-3xl p-5 w-full max-w-md border border-white/15">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white">إعدادات الذكاء الاصطناعي</h3>
+        <button id="closeAiSettingsBtn" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed mb-3">
+        يعمل المساعد المحلي المدمج فوراً لتحليل العمليات، حل المعادلات، الاشتقاق، التكامل، الإحصاء، وتحويل الأنظمة بدون أي مفتاح.
+        يمكنك اختيارياً إدخال مفتاح <strong>Gemini API</strong> لتمكين الإجابات اللغوية الموسّعة مباشرة من متصفحك.
+      </p>
+      <label class="block text-xs font-semibold text-slate-300 mb-1">Gemini API Key (اختياري)</label>
+      <input id="geminiKeyInput" type="password" dir="ltr" placeholder="AIza..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white mono mb-3 focus:outline-none focus:border-sky-500" />
+      <div class="flex items-center justify-end gap-2">
+        <button id="clearGeminiKeyBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">استخدام المحلي فقط</button>
+        <button id="saveGeminiKeyBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme & Color Customizer Modal -->
+  <div id="themeModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="glass-panel rounded-3xl p-5 w-full max-w-lg border border-white/15">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2"><span>🎨</span><span>تخصيص الألوان والمظهر</span></h3>
+        <button id="closeThemeModal" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-xs font-semibold text-slate-300 mb-2">قوالب Casio الجاهزة</div>
+        <div id="themePresetsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+
+      <div class="border-t border-white/10 pt-3 mb-4">
+        <div class="text-xs font-semibold text-slate-300 mb-2.5">تخصيص يدوي للألوان</div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+          <label class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 cursor-pointer">
+            <span class="text-slate-200">جسم الحاسبة</span>
+            <input id="pickBodyColor" type="color" value="#1c1f26" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+          </label>
+          <label class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 cursor-pointer">
+            <span class="text-slate-200">لون الأزرار/EXE</span>
+            <input id="pickAccentColor" type="color" value="#3b82f6" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+          </label>
+          <label class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 cursor-pointer">
+            <span class="text-slate-200">خلفية LCD</span>
+            <input id="pickLcdBgColor" type="color" value="#dbe5d5" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+          </label>
+          <label class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 cursor-pointer">
+            <span class="text-slate-200">نص LCD</span>
+            <input id="pickLcdInkColor" type="color" value="#122117" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+          </label>
+          <label class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 cursor-pointer">
+            <span class="text-slate-200">خلفية التطبيق</span>
+            <input id="pickAppBgColor" type="color" value="#0f172a" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+          </label>
+          <label class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 cursor-pointer">
+            <span class="text-slate-200">أزرار الأرقام</span>
+            <input id="pickKeyNumColor" type="color" value="#e8ecf2" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+          </label>
+          <label class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 cursor-pointer">
+            <span class="text-slate-200">أزرار العمليات</span>
+            <input id="pickKeyOpColor" type="color" value="#c8d0db" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+          </label>
+          <label class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-2 cursor-pointer col-span-2 sm:col-span-3">
+            <span class="text-slate-200">الأزرار العلمية (sin / cos / log...)</span>
+            <input id="pickKeySciColor" type="color" value="#323846" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+          </label>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-white/10">
+          <div class="text-xs font-semibold text-slate-300 mb-1.5">حفظ قالبك المخصص</div>
+          <div class="flex gap-2">
+            <input id="customThemeName" type="text" placeholder="اسم القالب (مثال: قالبي الأزرق)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500" />
+            <button id="saveCustomThemeBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">حفظ</button>
+          </div>
+          <div id="savedThemesList" class="flex flex-wrap gap-1.5 mt-2"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <button id="resetThemeBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700">إعادة الافتراضي</button>
+        <button id="doneThemeBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">تطبيق وإغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-sky-500/40 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  <script>
+    (() => {
+      // ================== STATE ==================
+      const state = {
+        mode: 'calc',
+        expr: 'sin(30)+cos(60)',
+        resultRaw: 1,
+        resultText: '1',
+        lastError: '',
+        shift: false,
+        alpha: false,
+        stoPending: false,
+        angleUnit: 'D', // D, R, G
+        formatMode: 'NORM', // NORM, FIX2, SCI, ENG
+        showFraction: false,
+        lcdDark: false,
+        soundEnabled: true,
+        ans: 1,
+        preAns: 0,
+        vars: { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, x: 0, y: 0, M: 0 },
+        history: [],
+        historyIdx: -1,
+        geminiApiKey: '',
+        aiChat: [],
+        // Graph state
+        graphFn1: 'x^2 - 4',
+        graphFn2: '2*x + 1',
+        graphMinX: -6,
+        graphMaxX: 6,
+        graphStep: 1,
+        graphZoom: 1,
+        // Equation state
+        eqType: 'quad',
+        // Complex state
+        complexRes: null,
+        // Matrix state
+        matSize: 2,
+        matA: [[2, 1, 0], [1, 3, 0], [0, 0, 1]],
+        matB: [[1, 4, 0], [2, 0, 0], [0, 0, 1]],
+        // Vector state
+        vecA: [3, 4, 0],
+        vecB: [1, -2, 2],
+        // Stats state
+        statsData: '12, 18, 25, 30, 45, 52, 60',
+        statsX: '1, 2, 3, 4, 5',
+        statsY: '2.1, 3.9, 6.2, 8.0, 10.1',
+        // Base-N state
+        baseVal: '255',
+        baseFrom: 10,
+        themeId: 'classic',
+        customColors: null,
+        savedThemes: [],
+        graphPanX: 0,
+        graphPanY: 0,
+        baseB: '15',
+        distType: 'normal',
+        sheetData: {
+          A1: '10', B1: '20', C1: '=A1+B1', D1: '=C1*2',
+          A2: '15', B2: '25', C2: '=A2+B2', D2: '=C2*2',
+          A3: '30', B3: '10', C3: '=A3+B3', D3: '=C3*2',
+          A4: '=SUM(A1:A3)', B4: '=AVG(B1:B3)', C4: '=SUM(C1:C3)', D4: '=SUM(D1:D3)',
+          A5: '', B5: '', C5: '', D5: ''
+        },
+        aiImageBase64: null,
+        aiImageMime: null,
+      };
+
+      // Safe localStorage load
+      try {
+        const saved = localStorage.getItem('casio_ai_state_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.history)) state.history = parsed.history.slice(0, 40);
+          if (parsed.vars && typeof parsed.vars === 'object') Object.assign(state.vars, parsed.vars);
+          if (typeof parsed.lcdDark === 'boolean') state.lcdDark = parsed.lcdDark;
+          if (typeof parsed.soundEnabled === 'boolean') state.soundEnabled = parsed.soundEnabled;
+          if (typeof parsed.angleUnit === 'string') state.angleUnit = parsed.angleUnit;
+          if (typeof parsed.geminiApiKey === 'string') state.geminiApiKey = parsed.geminiApiKey;
+          if (typeof parsed.themeId === 'string') state.themeId = parsed.themeId;
+          if (parsed.customColors && typeof parsed.customColors === 'object') state.customColors = parsed.customColors;
+          if (Array.isArray(parsed.savedThemes)) state.savedThemes = parsed.savedThemes.slice(0, 12);
+        }
+      } catch (e) {}
+
+      function persistState() {
+        try {
+          localStorage.setItem('casio_ai_state_v1', JSON.stringify({
+            history: state.history.slice(0, 40),
+            vars: state.vars,
+            lcdDark: state.lcdDark,
+            soundEnabled: state.soundEnabled,
+            angleUnit: state.angleUnit,
+            geminiApiKey: state.geminiApiKey,
+            themeId: state.themeId,
+            customColors: state.customColors,
+            savedThemes: state.savedThemes.slice(0, 12)
+          }));
+        } catch (e) {}
+      }
+
+      // ================== AUDIO CLICK ==================
+      let audioCtx = null;
+      function playClick(freq = 540, dur = 0.032) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+      }
+
+      // ================== TOAST ==================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        el.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100');
+          el.classList.add('opacity-0');
+        }, 2300);
+      }
+
+      // ================== MATH ENGINE ==================
+      function toRad(val) {
+        if (state.angleUnit === 'D') return (val * Math.PI) / 180;
+        if (state.angleUnit === 'G') return (val * Math.PI) / 200;
+        return val;
+      }
+      function fromRad(val) {
+        if (state.angleUnit === 'D') return (val * 180) / Math.PI;
+        if (state.angleUnit === 'G') return (val * 200) / Math.PI;
+        return val;
+      }
+
+      function factorial(n) {
+        if (n < 0 || !isFinite(n)) return NaN;
+        if (Math.abs(n - Math.round(n)) > 1e-10) {
+          // Lanczos gamma approximation for non-integer factorial
+          return gamma(n + 1);
+        }
+        n = Math.round(n);
+        if (n > 170) return Infinity;
+        let r = 1;
+        for (let i = 2; i <= n; i++) r *= i;
+        return r;
+      }
+
+      function gamma(z) {
+        const p = [
+          676.5203681218851, -1259.1392167224028, 771.32342877765313,
+          -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+          9.9843695780195716e-6, 1.5056327351493116e-7
+        ];
+        if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * gamma(1 - z));
+        z -= 1;
+        let x = 0.99999999999980993;
+        for (let i = 0; i < p.length; i++) x += p[i] / (z + i + 1);
+        const t = z + p.length - 0.5;
+        return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+      }
+
+      function nPr(n, r) {
+        if (n < 0 || r < 0 || r > n) return NaN;
+        return factorial(n) / factorial(n - r);
+      }
+      function nCr(n, r) {
+        if (n < 0 || r < 0 || r > n) return NaN;
+        return factorial(n) / (factorial(r) * factorial(n - r));
+      }
+
+      function toFraction(x, maxDen = 10000) {
+        if (!isFinite(x) || Math.abs(x) < 1e-12) return { n: 0, d: 1 };
+        const sign = x < 0 ? -1 : 1;
+        x = Math.abs(x);
+        if (Math.abs(x - Math.round(x)) < 1e-10) return { n: sign * Math.round(x), d: 1 };
+        let h1 = 1, h2 = 0, k1 = 0, k2 = 1, b = x;
+        for (let i = 0; i < 20; i++) {
+          const a = Math.floor(b);
+          let aux = h1; h1 = a * h1 + h2; h2 = aux;
+          aux = k1; k1 = a * k1 + k2; k2 = aux;
+          if (k1 > maxDen) return { n: sign * h2, d: k2 };
+          if (Math.abs(x - h1 / k1) < 1e-10) return { n: sign * h1, d: k1 };
+          const rem = b - a;
+          if (rem < 1e-12) break;
+          b = 1 / rem;
+        }
+        return { n: sign * h1, d: k1 };
+      }
+
+      function formatNumber(val) {
+        if (typeof val !== 'number' || isNaN(val)) return 'Math ERROR';
+        if (!isFinite(val)) return val > 0 ? '∞' : '-∞';
+        if (Math.abs(val) < 1e-12) val = 0;
+
+        if (state.showFraction && state.formatMode === 'NORM') {
+          const f = toFraction(val);
+          if (f.d !== 1 && f.d <= 9999) {
+            return `${f.n}/${f.d}`;
+          }
+          // Check π multiple
+          const piMult = val / Math.PI;
+          const pf = toFraction(piMult, 120);
+          if (pf.d <= 36 && Math.abs(piMult - pf.n / pf.d) < 1e-9 && pf.n !== 0) {
+            const numStr = pf.n === 1 ? 'π' : pf.n === -1 ? '-π' : `${pf.n}π`;
+            return pf.d === 1 ? numStr : `${numStr}/${pf.d}`;
+          }
+        }
+
+        if (state.formatMode === 'FIX2') return val.toFixed(2);
+        if (state.formatMode === 'SCI') return val.toExponential(6).replace('e+', '×10^').replace('e', '×10^');
+        if (state.formatMode === 'ENG') {
+          if (val === 0) return '0';
+          const exp = Math.floor(Math.log10(Math.abs(val)) / 3) * 3;
+          const mant = val / Math.pow(10, exp);
+          return `${+mant.toFixed(6)}×10^${exp}`;
+        }
+
+        if (Math.abs(val) >= 1e10 || (Math.abs(val) > 0 && Math.abs(val) < 1e-6)) {
+          return val.toExponential(6).replace('e+', '×10^').replace('e', '×10^');
+        }
+        return String(Number(val.toPrecision(12)));
+      }
+
+      function autoCloseParens(s) {
+        const open = (s.match(/\(/g) || []).length;
+        const close = (s.match(/\)/g) || []).length;
+        return open > close ? s + ')'.repeat(open - close) : s;
+      }
+
+      function evalExpression(rawExpr, extraScope = {}) {
+        let s = String(rawExpr || '').trim();
+        if (!s) return 0;
+
+        // Clean display symbols
+        s = s
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-')
+          .replace(/π/g, '(Math.PI)')
+          .replace(/√\(/g, 'sqrt(')
+          .replace(/∛\(/g, 'cbrt(');
+
+        // Replace implicit multiplication
+        s = s.replace(/(\d|\))(?=\s*[a-zA-Z(])/g, '$1*');
+        s = s.replace(/(\d|\))(?=Math\.PI)/g, '$1*');
+
+        // Replace postfix factorial e.g. 5! or (2+3)!
+        s = s.replace(/(\d+(?:\.\d+)?|\([^()]+\))!/g, 'fact($1)');
+
+        // Replace percentage e.g. 50%
+        s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+
+        // Replace ^ with **
+        s = s.replace(/\^/g, '**');
+
+        // Handle standalone e constant (not part of exp or scientific notation)
+        s = s.replace(/\b(?<![a-zA-Z0-9.])e(?![a-zA-Z0-9_.])/g, '(Math.E)');
+
+        s = autoCloseParens(s);
+
+        // Allow deriv(expr, xVal) and integ(expr, a, b) by capturing raw string args first
+        const fnScope = {
+          sin: (x) => Math.sin(toRad(x)),
+          cos: (x) => Math.cos(toRad(x)),
+          tan: (x) => {
+            const r = toRad(x);
+            if (Math.abs(Math.cos(r)) < 1e-12) return NaN;
+            return Math.tan(r);
+          },
+          asin: (x) => fromRad(Math.asin(x)),
+          acos: (x) => fromRad(Math.acos(x)),
+          atan: (x) => fromRad(Math.atan(x)),
+          sinh: Math.sinh,
+          cosh: Math.cosh,
+          tanh: Math.tanh,
+          sqrt: Math.sqrt,
+          cbrt: Math.cbrt,
+          nroot: (n, x) => Math.pow(x, 1 / n),
+          abs: Math.abs,
+          log: (x) => Math.log10(x),
+          ln: (x) => Math.log(x),
+          logBase: (a, b) => Math.log(b) / Math.log(a),
+          exp: Math.exp,
+          fact: factorial,
+          nCr,
+          nPr,
+          Ans: state.ans,
+          PreAns: state.preAns,
+          ...state.vars,
+          ...extraScope
+        };
+
+        // Special calculus helpers when written as deriv(f(x), x0) or integ(f(x), a, b)
+        const derivMatch = rawExpr.trim().match(/^deriv\(\s*(.+?)\s*,\s*([^,]+)\s*\)$/);
+        if (derivMatch) {
+          const inner = derivMatch[1];
+          const x0 = evalExpression(derivMatch[2], extraScope);
+          const h = 1e-6;
+          return (evalExpression(inner, { ...extraScope, x: x0 + h }) - evalExpression(inner, { ...extraScope, x: x0 - h })) / (2 * h);
+        }
+        const integMatch = rawExpr.trim().match(/^integ\(\s*(.+?)\s*,\s*([^,]+)\s*,\s*([^,]+)\s*\)$/);
+        if (integMatch) {
+          const inner = integMatch[1];
+          const a = evalExpression(integMatch[2], extraScope);
+          const b = evalExpression(integMatch[3], extraScope);
+          const n = 200; // Simpson's rule
+          const h = (b - a) / n;
+          let sum = evalExpression(inner, { ...extraScope, x: a }) + evalExpression(inner, { ...extraScope, x: b });
+          for (let i = 1; i < n; i++) {
+            const xi = a + i * h;
+            sum += (i % 2 === 0 ? 2 : 4) * evalExpression(inner, { ...extraScope, x: xi });
+          }
+          return (h / 3) * sum;
+        }
+        const sigmaMatch = rawExpr.trim().match(/^sigma\(\s*(.+?)\s*,\s*([^,]+)\s*,\s*([^,]+)\s*\)$/);
+        if (sigmaMatch) {
+          const inner = sigmaMatch[1];
+          const a = Math.round(evalExpression(sigmaMatch[2], extraScope));
+          const b = Math.round(evalExpression(sigmaMatch[3], extraScope));
+          let sum = 0;
+          for (let k = a; k <= b && (k - a) <= 10000; k++) {
+            sum += evalExpression(inner, { ...extraScope, k, x: k });
+          }
+          return sum;
+        }
+        const prodMatch = rawExpr.trim().match(/^prod\(\s*(.+?)\s*,\s*([^,]+)\s*,\s*([^,]+)\s*\)$/);
+        if (prodMatch) {
+          const inner = prodMatch[1];
+          const a = Math.round(evalExpression(prodMatch[2], extraScope));
+          const b = Math.round(evalExpression(prodMatch[3], extraScope));
+          let pr = 1;
+          for (let k = a; k <= b && (k - a) <= 1000; k++) {
+            pr *= evalExpression(inner, { ...extraScope, k, x: k });
+          }
+          return pr;
+        }
+
+        const keys = Object.keys(fnScope);
+        const vals = keys.map((k) => fnScope[k]);
+        const fn = new Function(...keys, `"use strict"; return (${s});`);
+        const res = fn(...vals);
+        if (typeof res !== 'number') return NaN;
+        return res;
+      }
+
+      // ================== SYMBOLIC HELPERS (for AI Tutor) ==================
+      function symbolicDerivative(polyStr) {
+        // Handles polynomial terms like 3x^3 - 2x^2 + 5x - 7
+        const cleaned = polyStr.replace(/\s+/g, '').replace(/-/g, '+-');
+        const terms = cleaned.split('+').filter(Boolean);
+        const out = [];
+        for (const t of terms) {
+          const m = t.match(/^([+-]?\d*\.?\d*)x(?:\^([+-]?\d+))?$/i);
+          if (m) {
+            let coef = m[1] === '' || m[1] === '+' ? 1 : m[1] === '-' ? -1 : parseFloat(m[1]);
+            let exp = m[2] !== undefined ? parseInt(m[2], 10) : 1;
+            const nc = coef * exp;
+            const ne = exp - 1;
+            if (nc === 0) continue;
+            if (ne === 0) out.push(String(nc));
+            else if (ne === 1) out.push(nc === 1 ? 'x' : nc === -1 ? '-x' : `${nc}x`);
+            else out.push(nc === 1 ? `x^${ne}` : nc === -1 ? `-x^${ne}` : `${nc}x^${ne}`);
+          } else if (/^[+-]?\d*\.?\d+$/.test(t)) {
+            // constant derivative is 0
+          } else if (/sin\(x\)/i.test(t)) {
+            out.push('cos(x)');
+          } else if (/cos\(x\)/i.test(t)) {
+            out.push('-sin(x)');
+          } else {
+            return null;
+          }
+        }
+        if (!out.length) return '0';
+        return out.join(' + ').replace(/\+ -/g, '- ');
+      }
+
+      // ================== LCD RENDER ==================
+      function updateLcd() {
+        const lcd = document.getElementById('lcdScreen');
+        lcd.classList.toggle('lcd-dark', state.lcdDark);
+
+        document.getElementById('indShift').classList.toggle('active-ind', state.shift);
+        document.getElementById('indShift').classList.toggle('opacity-25', !state.shift);
+        document.getElementById('indAlpha').classList.toggle('active-ind', state.alpha);
+        document.getElementById('indAlpha').classList.toggle('opacity-25', !state.alpha);
+        document.getElementById('indSto').classList.toggle('active-ind', state.stoPending);
+        document.getElementById('indSto').classList.toggle('opacity-25', !state.stoPending);
+        document.getElementById('indMem').classList.toggle('active-ind', Math.abs(state.vars.M) > 1e-12);
+        document.getElementById('indMem').classList.toggle('opacity-25', Math.abs(state.vars.M) <= 1e-12);
+        document.getElementById('indAngle').textContent = state.angleUnit;
+        document.getElementById('indFormat').textContent = state.showFraction ? 'a/b' : state.formatMode;
+        const modeMap = { calc: 'COMP', equation: 'EQN', graph: 'GRAPH', matrix: 'MAT', vector: 'VCT', complex: 'CMPLX', stats: 'STAT', dist: 'DIST', sheet: 'SHEET', basen: 'BASE-N', tools: 'CONV' };
+        document.getElementById('indModeName').textContent = modeMap[state.mode] || 'COMP';
+
+        const natEl = document.getElementById('naturalMathPreview');
+        if (natEl) {
+          let pretty = escapeHtml(state.expr || '')
+            .replace(/sqrt\(([^)]+)\)/g, '√($1)')
+            .replace(/cbrt\(([^)]+)\)/g, '∛($1)')
+            .replace(/sigma\(/g, 'Σ(')
+            .replace(/prod\(/g, 'Π(')
+            .replace(/integ\(/g, '∫(')
+            .replace(/deriv\(/g, 'd/dx(')
+            .replace(/\^2\b/g, '²')
+            .replace(/\^3\b/g, '³')
+            .replace(/\*/g, '×');
+          natEl.textContent = state.expr ? pretty : '';
+        }
+        const exprEl = document.getElementById('exprDisplay');
+        exprEl.innerHTML = escapeHtml(state.expr || '') + '<span class="cursor-blink ml-0.5"></span>';
+
+        const previewEl = document.getElementById('previewDisplay');
+        const resEl = document.getElementById('resultDisplay');
+        if (state.lastError) {
+          previewEl.textContent = state.lastError;
+          resEl.textContent = 'Syntax ERROR';
+        } else {
+          resEl.innerHTML = renderResultHtml(state.resultText);
+          try {
+            if (state.expr.trim()) {
+              const live = evalExpression(state.expr);
+              if (isFinite(live) && !isNaN(live)) {
+                previewEl.textContent = '= ' + formatNumber(live);
+              } else {
+                previewEl.textContent = '';
+              }
+            } else {
+              previewEl.textContent = '';
+            }
+          } catch (e) {
+            previewEl.textContent = '';
+          }
+        }
+      }
+
+      function renderResultHtml(txt) {
+        const fracMatch = String(txt).match(/^(-?\d+|(-?\d*)π)\/(\d+)$/);
+        if (fracMatch && state.showFraction) {
+          return `<span class="frac-inline"><span class="num">${escapeHtml(fracMatch[1])}</span><span class="den">${escapeHtml(fracMatch[3])}</span></span>`;
+        }
+        return escapeHtml(txt);
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      // ================== CALCULATOR ACTIONS ==================
+      function evaluateNow() {
+        if (!state.expr.trim()) return;
+        try {
+          const val = evalExpression(state.expr);
+          if (isNaN(val)) {
+            state.lastError = 'تحقق من القيم أو مجال الدالة';
+            state.resultText = 'Math ERROR';
+          } else {
+            state.lastError = '';
+            state.preAns = state.ans;
+            state.ans = val;
+            state.resultRaw = val;
+            state.resultText = formatNumber(val);
+            state.history.unshift({ expr: state.expr, result: state.resultText, raw: val, time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) });
+            if (state.history.length > 40) state.history.pop();
+            state.historyIdx = -1;
+            persistState();
+            if (state.mode === 'calc') renderModePanel();
+          }
+        } catch (e) {
+          state.lastError = 'خطأ في صيغة التعبير';
+          state.resultText = 'Syntax ERROR';
+        }
+        playClick(760, 0.045);
+        updateLcd();
+      }
+
+      function insertToken(token) {
+        if (state.stoPending && /^[A-FyM]$/.test(token)) {
+          state.vars[token] = isFinite(state.resultRaw) ? state.resultRaw : state.ans;
+          state.stoPending = false;
+          state.shift = false;
+          state.alpha = false;
+          persistState();
+          showToast(`تم حفظ ${formatNumber(state.vars[token])} في المتغير ${token}`);
+          updateLcd();
+          return;
+        }
+        state.lastError = '';
+        state.expr += token;
+        state.shift = false;
+        state.alpha = false;
+        playClick(520, 0.028);
+        updateLcd();
+      }
+
+      // Keypad event delegation
+      document.querySelectorAll('[data-insert]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          let tok = btn.dataset.insert;
+          if (state.shift && btn.dataset.shift) tok = btn.dataset.shift;
+          else if (state.alpha && btn.dataset.alpha) tok = btn.dataset.alpha;
+          insertToken(tok);
+        });
+      });
+
+      document.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const act = btn.dataset.action;
+          playClick(460, 0.03);
+          if (act === 'shift') { state.shift = !state.shift; state.alpha = false; }
+          else if (act === 'alpha') { state.alpha = !state.alpha; state.shift = false; }
+          else if (act === 'del') { state.expr = state.expr.slice(0, -1); state.lastError = ''; }
+          else if (act === 'ac') { state.expr = ''; state.lastError = ''; state.resultText = '0'; state.shift = false; state.alpha = false; state.stoPending = false; }
+          else if (act === 'eval') { evaluateNow(); return; }
+          else if (act === 'angle') {
+            state.angleUnit = state.angleUnit === 'D' ? 'R' : state.angleUnit === 'R' ? 'G' : 'D';
+            showToast(`وحدة الزاوية: ${state.angleUnit === 'D' ? 'درجات DEG' : state.angleUnit === 'R' ? 'راديان RAD' : 'غراديان GRAD'}`);
+            persistState();
+          }
+          else if (act === 'sd') {
+            state.showFraction = !state.showFraction;
+            state.resultText = formatNumber(state.resultRaw);
+          }
+          else if (act === 'eng') {
+            const order = ['NORM', 'FIX2', 'SCI', 'ENG'];
+            state.formatMode = order[(order.indexOf(state.formatMode) + 1) % order.length];
+            state.showFraction = false;
+            state.resultText = formatNumber(state.resultRaw);
+            showToast(`تنسيق العرض: ${state.formatMode}`);
+          }
+          else if (act === 'mplus') {
+            if (state.shift) { state.vars.M -= state.ans; showToast(`تم الطرح من M (M = ${formatNumber(state.vars.M)})`); state.shift = false; }
+            else { state.vars.M += state.ans; showToast(`تم الجمع إلى M (M = ${formatNumber(state.vars.M)})`); }
+            persistState();
+          }
+          else if (act === 'sto') {
+            state.stoPending = !state.stoPending;
+            showToast(state.stoPending ? 'اضغط زر المتغير (A-F أو x أو y)' : 'تم إلغاء STO');
+          }
+          else if (act === 'rand') {
+            const r = Math.random();
+            state.expr += r.toFixed(4);
+          }
+          else if (act === 'cursor-up') {
+            if (state.history.length > 0) {
+              state.historyIdx = Math.min(state.history.length - 1, state.historyIdx + 1);
+              state.expr = state.history[state.historyIdx].expr;
+              state.resultText = state.history[state.historyIdx].result;
+              state.resultRaw = state.history[state.historyIdx].raw;
+            }
+          }
+          else if (act === 'cursor-down') {
+            if (state.historyIdx > 0) {
+              state.historyIdx--;
+              state.expr = state.history[state.historyIdx].expr;
+              state.resultText = state.history[state.historyIdx].result;
+              state.resultRaw = state.history[state.historyIdx].raw;
+            } else {
+              state.historyIdx = -1;
+              state.expr = '';
+            }
+          }
+          else if (act === 'vars') openVarsModal();
+          else if (act === 'home') setMode('calc');
+          updateLcd();
+        });
+      });
+
+      document.getElementById('indAngle').addEventListener('click', () => {
+        state.angleUnit = state.angleUnit === 'D' ? 'R' : state.angleUnit === 'R' ? 'G' : 'D';
+        updateLcd();
+      });
+      document.getElementById('indFormat').addEventListener('click', () => {
+        state.showFraction = !state.showFraction;
+        state.resultText = formatNumber(state.resultRaw);
+        updateLcd();
+      });
+
+      document.getElementById('copyLcdBtn').addEventListener('click', () => {
+        const text = `${state.expr} = ${state.resultText}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('تم نسخ النتيجة إلى الحافظة')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('تم نسخ النتيجة إلى الحافظة'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      // Keyboard support
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'Enter') { e.preventDefault(); evaluateNow(); }
+        else if (e.key === 'Backspace') { e.preventDefault(); state.expr = state.expr.slice(0, -1); updateLcd(); }
+        else if (e.key === 'Escape') { state.expr = ''; state.resultText = '0'; state.lastError = ''; updateLcd(); }
+        else if (/^[0-9+\-*/().^,!%]$/.test(e.key)) {
+          const map = { '*': '×', '/': '÷' };
+          insertToken(map[e.key] || e.key);
+        } else if (e.key.toLowerCase() === 'p') {
+          insertToken('π');
+        } else if (e.key.toLowerCase() === 'x') {
+          insertToken('x');
+        }
+      });
+
+      // Top bar controls
+      document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        loadSavedTheme();
+      document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+        persistState();
+      });
+      document.getElementById('toggleLcdThemeBtn').addEventListener('click', () => {
+        state.lcdDark = !state.lcdDark;
+        persistState();
+        updateLcd();
+      });
+
+      // Vars modal
+      function openVarsModal() {
+        const modal = document.getElementById('varsModal');
+        const list = document.getElementById('varsList');
+        list.innerHTML = Object.keys(state.vars).map((k) => `
+          <button data-var="${k}" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left">
+            <div class="text-xs font-bold text-amber-300 mono">${k}</div>
+            <div class="text-sm font-bold text-white mono truncate">${formatNumber(state.vars[k])}</div>
+          </button>
+        `).join('');
+        list.querySelectorAll('[data-var]').forEach((b) => {
+          b.addEventListener('click', () => {
+            insertToken(b.dataset.var);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          });
+        });
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      document.getElementById('closeVarsModal').addEventListener('click', () => {
+        document.getElementById('varsModal').classList.add('hidden');
+        document.getElementById('varsModal').classList.remove('flex');
+      });
+
+      // AI Settings modal
+      document.getElementById('openAiSettingsBtn').addEventListener('click', () => {
+        document.getElementById('geminiKeyInput').value = state.geminiApiKey || '';
+        document.getElementById('aiSettingsModal').classList.remove('hidden');
+        document.getElementById('aiSettingsModal').classList.add('flex');
+      });
+      document.getElementById('closeAiSettingsBtn').addEventListener('click', () => {
+        document.getElementById('aiSettingsModal').classList.add('hidden');
+        document.getElementById('aiSettingsModal').classList.remove('flex');
+      });
+      document.getElementById('saveGeminiKeyBtn').addEventListener('click', () => {
+        state.geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
+        persistState();
+        updateAiStatus();
+        document.getElementById('aiSettingsModal').classList.add('hidden');
+        document.getElementById('aiSettingsModal').classList.remove('flex');
+        showToast(state.geminiApiKey ? 'تم تفعيل وضع Gemini API' : 'تم التحويل إلى المحرك المحلي');
+      });
+      document.getElementById('clearGeminiKeyBtn').addEventListener('click', () => {
+        state.geminiApiKey = '';
+        document.getElementById('geminiKeyInput').value = '';
+        persistState();
+        updateAiStatus();
+        document.getElementById('aiSettingsModal').classList.add('hidden');
+        document.getElementById('aiSettingsModal').classList.remove('flex');
+        showToast('تم تفعيل المحرك المحلي الذكي');
+      });
+      function updateAiStatus() {
+        const el = document.getElementById('aiEngineStatus');
+        if (state.geminiApiKey) {
+          el.textContent = 'متصل بمفتاح Gemini API (مع fallback محلي ذكي)';
+          el.className = 'text-[11px] text-sky-400';
+        } else {
+          el.textContent = 'المحرك المحلي الذكي نشط (يعمل بدون إنترنت أو مفتاح API)';
+          el.className = 'text-[11px] text-emerald-400';
+        }
+      }
+
+      // ================== MODE TABS ==================
+      function setMode(m) {
+        state.mode = m;
+        document.querySelectorAll('#modeTabs [data-mode]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.mode === m);
+        });
+        renderModePanel();
+        updateLcd();
+      }
+      document.querySelectorAll('#modeTabs [data-mode]').forEach((b) => {
+        b.addEventListener('click', () => setMode(b.dataset.mode));
+      });
+
+      // ================== RENDER MODE PANELS ==================
+      function renderModePanel() {
+        const panel = document.getElementById('modePanel');
+        if (state.mode === 'calc') renderCalcHistoryPanel(panel);
+        else if (state.mode === 'equation') renderEquationPanel(panel);
+        else if (state.mode === 'graph') renderGraphPanel(panel);
+        else if (state.mode === 'matrix') renderMatrixPanel(panel);
+        else if (state.mode === 'vector') renderVectorPanel(panel);
+        else if (state.mode === 'complex') renderComplexPanel(panel);
+        else if (state.mode === 'stats') renderStatsPanel(panel);
+        else if (state.mode === 'dist') renderDistPanel(panel);
+        else if (state.mode === 'sheet') renderSheetPanel(panel);
+        else if (state.mode === 'basen') renderBaseNPanel(panel);
+        else if (state.mode === 'tools') renderToolsPanel(panel);
+      }
+
+      // 1. CALC HISTORY & QUICK TEMPLATES
+      function renderCalcHistoryPanel(panel) {
+        const histHtml = state.history.length
+          ? state.history.map((h, i) => `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-sky-500/40 transition">
+              <button data-hist-idx="${i}" class="text-right flex-1 min-w-0">
+                <div class="mono text-xs text-slate-400 truncate" dir="ltr">${escapeHtml(h.expr)}</div>
+                <div class="mono text-sm font-bold text-sky-300" dir="ltr">= ${escapeHtml(h.result)}</div>
+              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-[10px] text-slate-500">${h.time}</span>
+                <button data-hist-ai="${i}" class="px-2 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/50 text-indigo-200 text-[10px] font-bold">اشرح</button>
+              </div>
+            </div>
+          `).join('')
+          : `<div class="text-center text-xs text-slate-500 py-8">ابدأ الحساب من لوحة Casio وسيظهر السجل الكامل هنا.</div>`;
+
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-white">سجل العمليات والقوالب السريعة</h2>
+              <p class="text-xs text-slate-400">يدعم الكسور الدقيقة (S↔D)، المشتقات، التكامل المحدود، والاقترانات المثلثية</p>
+            </div>
+            <button id="clearHistBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700">مسح السجل</button>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button data-tpl="deriv(x^3+2*x, 2)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600/30 border border-slate-700 text-[11px] mono text-sky-200" dir="ltr">d/dx(x³+2x)|x=2</button>
+            <button data-tpl="integ(x^2, 0, 3)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600/30 border border-slate-700 text-[11px] mono text-sky-200" dir="ltr">∫₀³ x² dx</button>
+            <button data-tpl="nCr(10, 3)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600/30 border border-slate-700 text-[11px] mono text-sky-200" dir="ltr">10C3</button>
+            <button data-tpl="logBase(2, 64)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600/30 border border-slate-700 text-[11px] mono text-sky-200" dir="ltr">log₂(64)</button>
+            <button data-tpl="5!" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600/30 border border-slate-700 text-[11px] mono text-sky-200" dir="ltr">5!</button>
+            <button data-tpl="sigma(k^2, 1, 5)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600/30 border border-slate-700 text-[11px] mono text-sky-200" dir="ltr">Σ k² (1→5)</button>
+            <button data-tpl="prod(k, 1, 5)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600/30 border border-slate-700 text-[11px] mono text-sky-200" dir="ltr">Π k (1→5)</button>
+            <button data-tpl="sqrt(2)^2" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-600/30 border border-slate-700 text-[11px] mono text-sky-200" dir="ltr">(√2)²</button>
+          </div>
+
+          <div class="space-y-2 max-h-[260px] overflow-y-auto scroll-thin">${histHtml}</div>
+        `;
+
+        document.getElementById('clearHistBtn').addEventListener('click', () => {
+          state.history = [];
+          persistState();
+          renderCalcHistoryPanel(panel);
+        });
+        panel.querySelectorAll('[data-tpl]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.expr = b.dataset.tpl;
+            evaluateNow();
+          });
+        });
+        panel.querySelectorAll('[data-hist-idx]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const h = state.history[+b.dataset.histIdx];
+            if (h) { state.expr = h.expr; state.resultText = h.result; state.resultRaw = h.raw; updateLcd(); }
+          });
+        });
+        panel.querySelectorAll('[data-hist-ai]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const h = state.history[+b.dataset.histAi];
+            if (h) sendAiMessage(`اشرح العملية ${h.expr} = ${h.result} خطوة بخطوة`);
+          });
+        });
+      }
+
+      // 2. EQUATION SOLVER
+      function renderEquationPanel(panel) {
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-white">حل المعادلات (Equation Solver)</h2>
+            <div class="flex flex-wrap gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+              <button data-eq="quad" class="px-2 py-1 rounded-lg text-[11px] font-bold ${state.eqType === 'quad' ? 'bg-blue-600 text-white' : 'text-slate-400'}">تربيعية</button>
+              <button data-eq="sys2" class="px-2 py-1 rounded-lg text-[11px] font-bold ${state.eqType === 'sys2' ? 'bg-blue-600 text-white' : 'text-slate-400'}">جملة 2×2</button>
+              <button data-eq="sys3" class="px-2 py-1 rounded-lg text-[11px] font-bold ${state.eqType === 'sys3' ? 'bg-blue-600 text-white' : 'text-slate-400'}">جملة 3×3</button>
+              <button data-eq="cubic" class="px-2 py-1 rounded-lg text-[11px] font-bold ${state.eqType === 'cubic' ? 'bg-blue-600 text-white' : 'text-slate-400'}">تكعيبية</button>
+              <button data-eq="ineq" class="px-2 py-1 rounded-lg text-[11px] font-bold ${state.eqType === 'ineq' ? 'bg-blue-600 text-white' : 'text-slate-400'}">متراجحة</button>
+              <button data-eq="solve" class="px-2 py-1 rounded-lg text-[11px] font-bold ${state.eqType === 'solve' ? 'bg-blue-600 text-white' : 'text-slate-400'}">SOLVE</button>
+            </div>
+          </div>
+          <div id="eqBody"></div>
+          <div id="eqResult" class="mt-4 p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm"></div>
+        `;
+        panel.querySelectorAll('[data-eq]').forEach((b) => {
+          b.addEventListener('click', () => { state.eqType = b.dataset.eq; renderEquationPanel(panel); });
+        });
+        const body = document.getElementById('eqBody');
+        if (state.eqType === 'quad') {
+          body.innerHTML = `
+            <div class="grid grid-cols-3 gap-2 mb-3" dir="ltr">
+              <div><label class="text-[11px] text-slate-400">a</label><input id="qa" type="number" value="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white mono" /></div>
+              <div><label class="text-[11px] text-slate-400">b</label><input id="qb" type="number" value="-5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white mono" /></div>
+              <div><label class="text-[11px] text-slate-400">c</label><input id="qc" type="number" value="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white mono" /></div>
+            </div>
+            <button id="solveQuadBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">حل المعادلة خطوة بخطوة</button>
+          `;
+          document.getElementById('solveQuadBtn').addEventListener('click', solveQuadUI);
+          solveQuadUI();
+        } else if (state.eqType === 'sys2') {
+          body.innerHTML = `
+            <div class="space-y-2 mb-3" dir="ltr">
+              <div class="grid grid-cols-3 gap-2">
+                <input id="s_a1" type="number" value="2" placeholder="a1" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white mono text-sm" />
+                <input id="s_b1" type="number" value="1" placeholder="b1" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white mono text-sm" />
+                <input id="s_c1" type="number" value="5" placeholder="c1" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white mono text-sm" />
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <input id="s_a2" type="number" value="1" placeholder="a2" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white mono text-sm" />
+                <input id="s_b2" type="number" value="-1" placeholder="b2" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white mono text-sm" />
+                <input id="s_c2" type="number" value="1" placeholder="c2" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white mono text-sm" />
+              </div>
+              <div class="text-[11px] text-slate-500 text-right">الصيغة: a₁x + b₁y = c₁ و a₂x + b₂y = c₂</div>
+            </div>
+            <button id="solveSys2Btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">حل الجملة (قاعدة كرامر)</button>
+          `;
+          document.getElementById('solveSys2Btn').addEventListener('click', solveSys2UI);
+          solveSys2UI();
+        } else if (state.eqType === 'sys3') {
+          body.innerHTML = `
+            <div class="space-y-1.5 mb-3" dir="ltr">
+              ${[[1,1,1,6],[2,-1,1,3],[1,2,-1,2]].map((row,i) => `
+                <div class="grid grid-cols-4 gap-1.5">
+                  <input id="s3_a${i}" type="number" value="${row[0]}" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white mono text-xs" />
+                  <input id="s3_b${i}" type="number" value="${row[1]}" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white mono text-xs" />
+                  <input id="s3_c${i}" type="number" value="${row[2]}" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white mono text-xs" />
+                  <input id="s3_d${i}" type="number" value="${row[3]}" class="bg-slate-900 border border-sky-700/60 rounded-lg px-2 py-1.5 text-sky-300 mono text-xs" />
+                </div>`).join('')}
+              <div class="text-[10px] text-slate-500 text-right">الصيغة: ax + by + cz = d</div>
+            </div>
+            <button id="solveSys3Btn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">حل الجملة 3×3 (كرامر)</button>`;
+          document.getElementById('solveSys3Btn').addEventListener('click', solveSys3UI);
+          solveSys3UI();
+        } else if (state.eqType === 'ineq') {
+          body.innerHTML = `
+            <div class="grid grid-cols-4 gap-2 mb-3" dir="ltr">
+              <input id="ia" type="number" value="1" placeholder="a" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-white mono text-sm" />
+              <input id="ib" type="number" value="-3" placeholder="b" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-white mono text-sm" />
+              <input id="ic" type="number" value="2" placeholder="c" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-white mono text-sm" />
+              <select id="iop" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-sky-300 mono text-sm">
+                <option value=">">&gt; 0</option>
+                <option value=">=">≥ 0</option>
+                <option value="<">&lt; 0</option>
+                <option value="<=">≤ 0</option>
+              </select>
+            </div>
+            <button id="solveIneqBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">حل المتراجحة التربيعية</button>`;
+          document.getElementById('solveIneqBtn').addEventListener('click', solveIneqUI);
+          solveIneqUI();
+        } else if (state.eqType === 'solve') {
+          body.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3" dir="ltr">
+              <div class="sm:col-span-2"><label class="text-[11px] text-slate-400">f(x) = 0</label><input id="numEqFn" value="cos(x) - x" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white mono text-sm" /></div>
+              <div><label class="text-[11px] text-slate-400">تخمين أولي x₀</label><input id="numEqGuess" type="number" value="1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white mono text-sm" /></div>
+            </div>
+            <button id="solveNumBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">حل عددي (Newton-Raphson)</button>`;
+          document.getElementById('solveNumBtn').addEventListener('click', solveNumUI);
+          solveNumUI();
+        } else {
+          body.innerHTML = `
+            <div class="grid grid-cols-4 gap-2 mb-3" dir="ltr">
+              <div><label class="text-[11px] text-slate-400">a (x³)</label><input id="ca" type="number" value="1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-white mono" /></div>
+              <div><label class="text-[11px] text-slate-400">b (x²)</label><input id="cb" type="number" value="-6" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-white mono" /></div>
+              <div><label class="text-[11px] text-slate-400">c (x)</label><input id="cc" type="number" value="11" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-white mono" /></div>
+              <div><label class="text-[11px] text-slate-400">d</label><input id="cd" type="number" value="-6" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-white mono" /></div>
+            </div>
+            <button id="solveCubicBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">إيجاد الجذور</button>
+          `;
+          document.getElementById('solveCubicBtn').addEventListener('click', solveCubicUI);
+          solveCubicUI();
+        }
+      }
+
+      function solveQuadUI() {
+        const a = parseFloat(document.getElementById('qa').value) || 0;
+        const b = parseFloat(document.getElementById('qb').value) || 0;
+        const c = parseFloat(document.getElementById('qc').value) || 0;
+        const res = document.getElementById('eqResult');
+        if (Math.abs(a) < 1e-12) {
+          if (Math.abs(b) < 1e-12) res.innerHTML = `<div class="text-rose-400">المعادلة غير صالحة (a = 0 و b = 0).</div>`;
+          else res.innerHTML = `<div class="text-sky-300 font-bold">معادلة خطية: x = <span class="mono">${formatNumber(-c / b)}</span></div>`;
+          return;
+        }
+        const delta = b * b - 4 * a * c;
+        const vx = -b / (2 * a);
+        const vy = a * vx * vx + b * vx + c;
+        let rootsHtml = '';
+        if (delta > 0) {
+          const x1 = (-b + Math.sqrt(delta)) / (2 * a);
+          const x2 = (-b - Math.sqrt(delta)) / (2 * a);
+          rootsHtml = `<div class="text-emerald-300 font-bold">جذران حقيقيان مختلفان:</div>
+            <div class="mono text-lg text-white mt-1" dir="ltr">x₁ = ${formatNumber(x1)} , &nbsp; x₂ = ${formatNumber(x2)}</div>`;
+        } else if (Math.abs(delta) < 1e-12) {
+          rootsHtml = `<div class="text-amber-300 font-bold">جذر حقيقي مكرر:</div>
+            <div class="mono text-lg text-white mt-1" dir="ltr">x = ${formatNumber(vx)}</div>`;
+        } else {
+          const re = -b / (2 * a);
+          const im = Math.sqrt(-delta) / (2 * a);
+          rootsHtml = `<div class="text-indigo-300 font-bold">جذران مركبان مترافقان:</div>
+            <div class="mono text-lg text-white mt-1" dir="ltr">x₁ = ${formatNumber(re)} + ${formatNumber(im)}i , &nbsp; x₂ = ${formatNumber(re)} - ${formatNumber(im)}i</div>`;
+        }
+        res.innerHTML = `
+          ${rootsHtml}
+          <div class="mt-2 pt-2 border-t border-slate-800 text-xs text-slate-300 space-y-1">
+            <div>المميّز (Δ = b² - 4ac): <span class="mono text-amber-300">${formatNumber(delta)}</span></div>
+            <div>رأس القطع المكافئ: <span class="mono text-sky-300" dir="ltr">(${formatNumber(vx)}, ${formatNumber(vy)})</span> (${a > 0 ? 'قيمة صغرى' : 'قيمة عظمى'})</div>
+          </div>`;
+      }
+
+      function solveSys2UI() {
+        const a1 = +document.getElementById('s_a1').value || 0;
+        const b1 = +document.getElementById('s_b1').value || 0;
+        const c1 = +document.getElementById('s_c1').value || 0;
+        const a2 = +document.getElementById('s_a2').value || 0;
+        const b2 = +document.getElementById('s_b2').value || 0;
+        const c2 = +document.getElementById('s_c2').value || 0;
+        const D = a1 * b2 - a2 * b1;
+        const Dx = c1 * b2 - c2 * b1;
+        const Dy = a1 * c2 - a2 * c1;
+        const res = document.getElementById('eqResult');
+        if (Math.abs(D) < 1e-12) {
+          res.innerHTML = `<div class="text-amber-300 font-bold">${Math.abs(Dx) < 1e-12 && Math.abs(Dy) < 1e-12 ? 'عدد لا نهائي من الحلول (مستقيمان منطبقان)' : 'لا يوجد حل (مستقيمان متوازيان)'}</div>`;
+          return;
+        }
+        res.innerHTML = `
+          <div class="text-emerald-300 font-bold">الحل الوحيد:</div>
+          <div class="mono text-lg text-white mt-1" dir="ltr">x = ${formatNumber(Dx / D)} , &nbsp; y = ${formatNumber(Dy / D)}</div>
+          <div class="mt-2 pt-2 border-t border-slate-800 text-xs text-slate-400 mono" dir="ltr">D = ${formatNumber(D)} | Dx = ${formatNumber(Dx)} | Dy = ${formatNumber(Dy)}</div>`;
+      }
+
+      function solveCubicUI() {
+        const a = +document.getElementById('ca').value || 1;
+        const b = +document.getElementById('cb').value || 0;
+        const c = +document.getElementById('cc').value || 0;
+        const d = +document.getElementById('cd').value || 0;
+        // Durand-Kerner / numerical real root finder
+        const p = b / a, q = c / a, r = d / a;
+        const f = (x) => x * x * x + p * x * x + q * x + r;
+        const df = (x) => 3 * x * x + 2 * p * x + q;
+        const roots = [];
+        for (let guess = -20; guess <= 20; guess += 0.5) {
+          let x = guess;
+          for (let i = 0; i < 40; i++) {
+            const dval = df(x);
+            if (Math.abs(dval) < 1e-12) break;
+            const nx = x - f(x) / dval;
+            if (Math.abs(nx - x) < 1e-10) { x = nx; break; }
+            x = nx;
+          }
+          if (Math.abs(f(x)) < 1e-6 && !roots.some((rt) => Math.abs(rt - x) < 1e-4)) {
+            roots.push(x);
+          }
+        }
+        roots.sort((m, n) => m - n);
+        document.getElementById('eqResult').innerHTML = roots.length
+          ? `<div class="text-emerald-300 font-bold mb-1">الجذور الحقيقية المكتشفة:</div><div class="mono text-lg text-white" dir="ltr">${roots.map((rt, i) => `x${i + 1} = ${formatNumber(rt)}`).join(' , &nbsp; ')}</div>`
+          : `<div class="text-amber-300">لم يتم العثور على جذور حقيقية ضمن النطاق [-20, 20].</div>`;
+      }
+
+      function solveSys3UI() {
+        const A = [0,1,2].map(i => [+document.getElementById(`s3_a${i}`).value||0, +document.getElementById(`s3_b${i}`).value||0, +document.getElementById(`s3_c${i}`).value||0]);
+        const d = [0,1,2].map(i => +document.getElementById(`s3_d${i}`).value||0);
+        const D = detMatrix(A, 3);
+        const box = document.getElementById('eqResult');
+        if (Math.abs(D) < 1e-12) { box.innerHTML = '<div class="text-amber-300 font-bold">المحدد D = 0 (لا يوجد حل وحيد).</div>'; return; }
+        const rep = (col) => A.map((r, i) => r.map((v, j) => j === col ? d[i] : v));
+        const Dx = detMatrix(rep(0), 3), Dy = detMatrix(rep(1), 3), Dz = detMatrix(rep(2), 3);
+        box.innerHTML = `<div class="text-emerald-300 font-bold">الحل الوحيد (3×3):</div>
+          <div class="mono text-lg text-white mt-1" dir="ltr">x = ${formatNumber(Dx/D)} , &nbsp; y = ${formatNumber(Dy/D)} , &nbsp; z = ${formatNumber(Dz/D)}</div>
+          <div class="mt-1.5 text-[11px] text-slate-400 mono" dir="ltr">D=${formatNumber(D)} | Dx=${formatNumber(Dx)} | Dy=${formatNumber(Dy)} | Dz=${formatNumber(Dz)}</div>`;
+      }
+      function solveIneqUI() {
+        const a = +document.getElementById('ia').value || 0;
+        const b = +document.getElementById('ib').value || 0;
+        const c = +document.getElementById('ic').value || 0;
+        const op = document.getElementById('iop').value;
+        const box = document.getElementById('eqResult');
+        if (Math.abs(a) < 1e-12) { box.innerHTML = '<div class="text-amber-300">أدخل a ≠ 0 للمتراجحة التربيعية.</div>'; return; }
+        const delta = b*b - 4*a*c;
+        const incl = op.includes('=');
+        const wantPos = op.startsWith('>');
+        const sameSign = (a > 0) === wantPos;
+        const br = (open, v) => open ? `(${v})` : `[${v}]`;
+        let txt = '';
+        if (delta < 0) {
+          txt = sameSign ? 'مجموعة الحل: جميع الأعداد الحقيقية ℝ (-∞, +∞)' : 'مجموعة الحل: المجموعة الخالية ∅';
+        } else if (Math.abs(delta) < 1e-12) {
+          const r = formatNumber(-b / (2*a));
+          if (sameSign) txt = incl ? 'مجموعة الحل: جميع الأعداد الحقيقية ℝ' : `مجموعة الحل: ℝ \ {${r}}`;
+          else txt = incl ? `مجموعة الحل: {${r}}` : 'مجموعة الحل: المجموعة الخالية ∅';
+        } else {
+          const r1 = (-b - Math.sqrt(delta)) / (2*a);
+          const r2 = (-b + Math.sqrt(delta)) / (2*a);
+          const lo = formatNumber(Math.min(r1, r2)), hi = formatNumber(Math.max(r1, r2));
+          if (sameSign) txt = incl ? `(-∞, ${lo}] ∪ [${hi}, +∞)` : `(-∞, ${lo}) ∪ (${hi}, +∞)`;
+          else txt = incl ? `[${lo}, ${hi}]` : `(${lo}, ${hi})`;
+        }
+        box.innerHTML = `<div class="text-sky-300 font-bold">مجموعة الحل للمتراجحة:</div><div class="mono text-base text-emerald-300 mt-1" dir="ltr">${txt}</div><div class="text-[11px] text-slate-400 mt-1 mono" dir="ltr">Δ = ${formatNumber(delta)}</div>`;
+      }
+      function solveNumUI() {
+        const expr = document.getElementById('numEqFn').value;
+        let x = parseFloat(document.getElementById('numEqGuess').value) || 0;
+        const h = 1e-6;
+        let ok = false;
+        for (let i = 0; i < 60; i++) {
+          const fx = evalExpression(expr, { x });
+          if (!isFinite(fx)) break;
+          if (Math.abs(fx) < 1e-9) { ok = true; break; }
+          const dfx = (evalExpression(expr, { x: x + h }) - evalExpression(expr, { x: x - h })) / (2 * h);
+          if (Math.abs(dfx) < 1e-12) break;
+          const nx = x - fx / dfx;
+          if (Math.abs(nx - x) < 1e-10) { x = nx; ok = true; break; }
+          x = nx;
+        }
+        const box = document.getElementById('eqResult');
+        box.innerHTML = ok
+          ? `<div class="text-emerald-300 font-bold">الحل العددي التقريبي:</div><div class="mono text-lg text-white mt-1" dir="ltr">x ≈ ${formatNumber(x)}</div>`
+          : `<div class="text-rose-400">لم يتقارب الحل من هذا التخمين. جرّب قيمة x₀ أخرى.</div>`;
+      }
+
+      // 3. GRAPH & TABLE
+      function renderGraphPanel(panel) {
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-white">الرسم البياني التفاعلي وجدول القيم</h2>
+            <div class="flex items-center gap-1.5">
+              <button id="graphZoomIn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">＋</button>
+              <button id="graphZoomOut" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">－</button>
+              <button id="graphSavePng" class="px-2.5 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/40 text-xs text-emerald-200 font-bold">حفظ PNG</button>
+              <button id="graphReset" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">إعادة ضبط</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3" dir="ltr">
+            <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5">
+              <span class="text-sky-400 font-bold text-xs mono">f(x)=</span>
+              <input id="fn1Input" value="${escapeHtml(state.graphFn1)}" class="bg-transparent text-white mono text-xs flex-1 focus:outline-none" />
+            </div>
+            <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5">
+              <span class="text-amber-400 font-bold text-xs mono">g(x)=</span>
+              <input id="fn2Input" value="${escapeHtml(state.graphFn2)}" class="bg-transparent text-white mono text-xs flex-1 focus:outline-none" />
+            </div>
+          </div>
+          <div class="relative rounded-2xl overflow-hidden border border-slate-700 bg-[#0c1220] h-[250px] mb-3">
+            <canvas id="graphCanvas" class="w-full h-full block"></canvas>
+            <div id="graphHover" class="absolute top-2 left-2 px-2 py-1 rounded-lg bg-slate-950/85 border border-slate-700 text-[10px] mono text-sky-300 hidden" dir="ltr"></div>
+          </div>
+          <div id="graphKeyPoints" class="flex flex-wrap gap-1.5 mb-2.5 text-[11px] mono" dir="ltr"></div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-slate-300">جدول القيم (Table) — اسحب الرسم للتحريك</span>
+            <button id="plotBtn" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">تحديث الرسم والجدول</button>
+          </div>
+          <div id="graphTableWrap" class="max-h-36 overflow-y-auto scroll-thin rounded-xl border border-slate-800"></div>
+        `;
+        document.getElementById('plotBtn').addEventListener('click', () => {
+          state.graphFn1 = document.getElementById('fn1Input').value;
+          state.graphFn2 = document.getElementById('fn2Input').value;
+          drawGraphAndTable();
+        });
+        document.getElementById('graphZoomIn').addEventListener('click', () => { state.graphZoom *= 1.3; drawGraphAndTable(); });
+        document.getElementById('graphZoomOut').addEventListener('click', () => { state.graphZoom = Math.max(0.25, state.graphZoom / 1.3); drawGraphAndTable(); });
+        document.getElementById('graphReset').addEventListener('click', () => { state.graphZoom = 1; state.graphPanX = 0; state.graphPanY = 0; drawGraphAndTable(); });
+        document.getElementById('graphSavePng').addEventListener('click', () => {
+          const canvas = document.getElementById('graphCanvas');
+          if (!canvas) return;
+          const a = document.createElement('a');
+          a.download = 'casio_graph.png';
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+          showToast('تم حفظ الرسم البياني كصورة PNG');
+        });
+        drawGraphAndTable();
+      }
+
+      function drawGraphAndTable() {
+        const canvas = document.getElementById('graphCanvas');
+        if (!canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(200, rect.width);
+        const h = Math.max(180, rect.height);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const scale = (30 * state.graphZoom);
+        const cx = w / 2 + state.graphPanX, cy = h / 2 + state.graphPanY;
+
+        // Background
+        ctx.fillStyle = '#0b1220';
+        ctx.fillRect(0, 0, w, h);
+
+        // Grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+        ctx.lineWidth = 1;
+        for (let gx = cx % scale; gx < w; gx += scale) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        for (let gy = cy % scale; gy < h; gy += scale) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+
+        // Axes
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+        // Plot helper
+        function plotFn(expr, color) {
+          if (!expr.trim()) return;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          let started = false;
+          for (let px = 0; px <= w; px += 1.5) {
+            const x = (px - cx) / scale;
+            try {
+              const y = evalExpression(expr, { x });
+              if (!isFinite(y) || isNaN(y) || Math.abs(y) > 1000) { started = false; continue; }
+              const py = cy - y * scale;
+              if (!started) { ctx.moveTo(px, py); started = true; }
+              else ctx.lineTo(px, py);
+            } catch (e) { started = false; }
+          }
+          ctx.stroke();
+        }
+        plotFn(state.graphFn1, '#38bdf8');
+        plotFn(state.graphFn2, '#fbbf24');
+
+        // Hover readout
+        canvas.onmousemove = (ev) => {
+          const r = canvas.getBoundingClientRect();
+          const mx = ev.clientX - r.left;
+          const x = (mx - cx) / scale;
+          const tip = document.getElementById('graphHover');
+          try {
+            const y1 = state.graphFn1.trim() ? evalExpression(state.graphFn1, { x }) : NaN;
+            tip.textContent = `x=${x.toFixed(2)} | f(x)=${isFinite(y1) ? y1.toFixed(2) : '—'}`;
+            tip.classList.remove('hidden');
+          } catch (e) {}
+        };
+        // Drag to pan & wheel zoom
+        let dragging = false, lx = 0, ly = 0;
+        canvas.style.cursor = 'grab';
+        canvas.onmousedown = (ev) => { dragging = true; lx = ev.clientX; ly = ev.clientY; canvas.style.cursor = 'grabbing'; };
+        window.onmouseup = () => { dragging = false; if (canvas) canvas.style.cursor = 'grab'; };
+        canvas.onmousemove = (ev) => {
+          if (dragging) {
+            state.graphPanX += ev.clientX - lx;
+            state.graphPanY += ev.clientY - ly;
+            lx = ev.clientX; ly = ev.clientY;
+            drawGraphAndTable();
+            return;
+          }
+          const r = canvas.getBoundingClientRect();
+          const mx = ev.clientX - r.left;
+          const x = (mx - cx) / scale;
+          const tip = document.getElementById('graphHover');
+          try {
+            const y1 = state.graphFn1.trim() ? evalExpression(state.graphFn1, { x }) : NaN;
+            tip.textContent = `x=${x.toFixed(2)} | f(x)=${isFinite(y1) ? y1.toFixed(2) : '—'}`;
+            tip.classList.remove('hidden');
+          } catch (e) {}
+        };
+        canvas.onwheel = (ev) => {
+          ev.preventDefault();
+          state.graphZoom = Math.max(0.25, Math.min(8, state.graphZoom * (ev.deltaY < 0 ? 1.15 : 0.87)));
+          drawGraphAndTable();
+        };
+        canvas.onmouseleave = () => {
+          const tip = document.getElementById('graphHover');
+          if (tip) tip.classList.add('hidden');
+        };
+
+        // Detect roots of f(x) and intersections f(x)=g(x)
+        const roots = [], inters = [];
+        const step = 0.08;
+        let prevX = -10, prevF = NaN, prevDiff = NaN;
+        for (let x = -10; x <= 10; x += step) {
+          let f1 = NaN, f2 = NaN;
+          try { f1 = state.graphFn1.trim() ? evalExpression(state.graphFn1, { x }) : NaN; } catch (e) {}
+          try { f2 = state.graphFn2.trim() ? evalExpression(state.graphFn2, { x }) : NaN; } catch (e) {}
+          if (isFinite(prevF) && isFinite(f1) && prevF * f1 <= 0 && Math.abs(f1 - prevF) < 20) {
+            const rx = prevX - prevF * (x - prevX) / (f1 - prevF || 1e-9);
+            if (!roots.some(r => Math.abs(r - rx) < 0.25)) roots.push(rx);
+          }
+          const diff = f1 - f2;
+          if (isFinite(prevDiff) && isFinite(diff) && prevDiff * diff <= 0 && Math.abs(diff - prevDiff) < 20) {
+            const ix = prevX - prevDiff * (x - prevX) / (diff - prevDiff || 1e-9);
+            let iy = NaN;
+            try { iy = evalExpression(state.graphFn1, { x: ix }); } catch (e) {}
+            if (isFinite(iy) && !inters.some(p => Math.abs(p.x - ix) < 0.25)) inters.push({ x: ix, y: iy });
+          }
+          prevX = x; prevF = f1; prevDiff = diff;
+        }
+        // Plot roots & intersections dots
+        roots.slice(0, 6).forEach(rx => {
+          const px = cx + rx * scale;
+          ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(px, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+        });
+        inters.slice(0, 6).forEach(p => {
+          const px = cx + p.x * scale, py = cy - p.y * scale;
+          ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+        });
+        const kp = document.getElementById('graphKeyPoints');
+        if (kp) {
+          kp.innerHTML =
+            (roots.length ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Roots: ${roots.slice(0,4).map(r => r.toFixed(2)).join(', ')}</span>` : '') +
+            (inters.length ? `<span class="px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30">f∩g: ${inters.slice(0,3).map(p => `(${p.x.toFixed(2)}, ${p.y.toFixed(2)})`).join(' ')}</span>` : '');
+        }
+
+        // Table
+        const rows = [];
+        for (let x = -4; x <= 4; x += 1) {
+          let y1 = '—', y2 = '—';
+          try { const v = evalExpression(state.graphFn1, { x }); if (isFinite(v)) y1 = formatNumber(v); } catch (e) {}
+          try { const v = evalExpression(state.graphFn2, { x }); if (isFinite(v)) y2 = formatNumber(v); } catch (e) {}
+          rows.push(`<tr class="border-t border-slate-800 text-xs mono text-center" dir="ltr"><td class="py-1 text-slate-300">${x}</td><td class="py-1 text-sky-300">${y1}</td><td class="py-1 text-amber-300">${y2}</td></tr>`);
+        }
+        document.getElementById('graphTableWrap').innerHTML = `
+          <table class="w-full bg-slate-900/70">
+            <thead class="bg-slate-800/80 text-[11px] mono text-slate-300" dir="ltr"><tr><th class="py-1.5">x</th><th class="py-1.5 text-sky-400">f(x)</th><th class="py-1.5 text-amber-400">g(x)</th></tr></thead>
+            <tbody>${rows.join('')}</tbody>
+          </table>`;
+      }
+
+      // 4. MATRIX
+      function renderMatrixPanel(panel) {
+        const n = state.matSize;
+        const makeGrid = (id, mat) => `
+          <div class="grid gap-1.5" style="grid-template-columns: repeat(${n}, minmax(0,1fr))" dir="ltr">
+            ${Array.from({ length: n }).map((_, r) => Array.from({ length: n }).map((_, c) => `
+              <input data-mat="${id}" data-r="${r}" data-c="${c}" type="number" value="${mat[r][c] ?? 0}" class="bg-slate-900 border border-slate-700 rounded-lg py-1.5 text-center text-sm text-white mono focus:outline-none focus:border-sky-500" />
+            `).join('')).join('')}
+          </div>`;
+
+        panel.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-white">المصفوفات (Matrix)</h2>
+            <div class="flex gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+              <button data-msize="2" class="px-2.5 py-1 rounded-lg text-xs font-bold ${n === 2 ? 'bg-blue-600 text-white' : 'text-slate-400'}">2×2</button>
+              <button data-msize="3" class="px-2.5 py-1 rounded-lg text-xs font-bold ${n === 3 ? 'bg-blue-600 text-white' : 'text-slate-400'}">3×3</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-3">
+            <div><div class="text-xs font-bold text-sky-400 mb-1.5 mono">MatA</div>${makeGrid('A', state.matA)}</div>
+            <div><div class="text-xs font-bold text-amber-400 mb-1.5 mono">MatB</div>${makeGrid('B', state.matB)}</div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button data-mop="add" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-blue-600/40 text-xs font-bold text-white mono">A + B</button>
+            <button data-mop="sub" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-blue-600/40 text-xs font-bold text-white mono">A − B</button>
+            <button data-mop="mul" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-blue-600/40 text-xs font-bold text-white mono">A × B</button>
+            <button data-mop="detA" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-sky-600/40 text-xs font-bold text-sky-300 mono">det(A)</button>
+            <button data-mop="invA" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600/40 text-xs font-bold text-indigo-300 mono">A⁻¹</button>
+            <button data-mop="trnA" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 mono">Trn(A)</button>
+          </div>
+          <div id="matRes" class="p-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-sm mono" dir="ltr"></div>
+        `;
+        panel.querySelectorAll('[data-msize]').forEach((b) => {
+          b.addEventListener('click', () => { state.matSize = +b.dataset.msize; renderMatrixPanel(panel); });
+        });
+        panel.querySelectorAll('[data-mat]').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            const target = inp.dataset.mat === 'A' ? state.matA : state.matB;
+            target[+inp.dataset.r][+inp.dataset.c] = parseFloat(inp.value) || 0;
+          });
+        });
+        panel.querySelectorAll('[data-mop]').forEach((b) => {
+          b.addEventListener('click', () => runMatrixOp(b.dataset.mop));
+        });
+        runMatrixOp('detA');
+      }
+
+      function detMatrix(m, n) {
+        if (n === 2) return m[0][0] * m[1][1] - m[0][1] * m[1][0];
+        return m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
+             - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
+             + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+      }
+
+      function showMatGrid(m, n, label) {
+        return `<div class="text-xs text-slate-400 mb-1.5">${label}</div>
+          <div class="inline-grid gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-700" style="grid-template-columns: repeat(${n}, minmax(54px,1fr))">
+            ${m.map((row) => row.map((v) => `<div class="text-center font-bold text-emerald-300">${formatNumber(v)}</div>`).join('')).join('')}
+          </div>`;
+      }
+
+      function runMatrixOp(op) {
+        const n = state.matSize;
+        const A = state.matA.slice(0, n).map((r) => r.slice(0, n));
+        const B = state.matB.slice(0, n).map((r) => r.slice(0, n));
+        const box = document.getElementById('matRes');
+        if (op === 'detA') {
+          const d = detMatrix(A, n);
+          box.innerHTML = `<div class="text-sky-300 font-bold">det(A) = ${formatNumber(d)}</div>`;
+        } else if (op === 'add') {
+          box.innerHTML = showMatGrid(A.map((r, i) => r.map((v, j) => v + B[i][j])), n, 'A + B =');
+        } else if (op === 'sub') {
+          box.innerHTML = showMatGrid(A.map((r, i) => r.map((v, j) => v - B[i][j])), n, 'A − B =');
+        } else if (op === 'mul') {
+          const C = Array.from({ length: n }, () => Array(n).fill(0));
+          for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) C[i][j] += A[i][k] * B[k][j];
+          box.innerHTML = showMatGrid(C, n, 'A × B =');
+        } else if (op === 'trnA') {
+          box.innerHTML = showMatGrid(A[0].map((_, j) => A.map((r) => r[j])), n, 'Trn(A) =');
+        } else if (op === 'invA') {
+          const d = detMatrix(A, n);
+          if (Math.abs(d) < 1e-12) { box.innerHTML = `<div class="text-rose-400">المصفوفة غير قابلة للعكس (det = 0)</div>`; return; }
+          if (n === 2) {
+            box.innerHTML = showMatGrid([[A[1][1] / d, -A[0][1] / d], [-A[1][0] / d, A[0][0] / d]], 2, 'A⁻¹ =');
+          } else {
+            const cof = Array.from({ length: 3 }, (_, r) => Array.from({ length: 3 }, (_, c) => {
+              const sub = A.filter((_, i) => i !== r).map((row) => row.filter((_, j) => j !== c));
+              return (((r + c) % 2 === 0 ? 1 : -1) * (sub[0][0] * sub[1][1] - sub[0][1] * sub[1][0])) / d;
+            }));
+            const inv = cof[0].map((_, j) => cof.map((r) => r[j]));
+            box.innerHTML = showMatGrid(inv, 3, 'A⁻¹ =');
+          }
+        }
+      }
+
+      // 5. VECTOR
+      function renderVectorPanel(panel) {
+        panel.innerHTML = `
+          <h2 class="text-base font-bold text-white mb-3">المتجهات ثلاثية الأبعاد (Vectors)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3" dir="ltr">
+            <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+              <div class="text-xs font-bold text-sky-400 mb-2 mono">VctA (x, y, z)</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${[0,1,2].map((i) => `<input data-v="A" data-i="${i}" type="number" value="${state.vecA[i]}" class="bg-slate-950 border border-slate-700 rounded-lg py-1.5 text-center text-sm text-white mono" />`).join('')}
+              </div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+              <div class="text-xs font-bold text-amber-400 mb-2 mono">VctB (x, y, z)</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${[0,1,2].map((i) => `<input data-v="B" data-i="${i}" type="number" value="${state.vecB[i]}" class="bg-slate-950 border border-slate-700 rounded-lg py-1.5 text-center text-sm text-white mono" />`).join('')}
+              </div>
+            </div>
+          </div>
+          <div id="vecRes" class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 grid grid-cols-2 gap-3 text-xs"></div>
+        `;
+        panel.querySelectorAll('[data-v]').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            const target = inp.dataset.v === 'A' ? state.vecA : state.vecB;
+            target[+inp.dataset.i] = parseFloat(inp.value) || 0;
+            updateVectorRes();
+          });
+        });
+        updateVectorRes();
+      }
+      function updateVectorRes() {
+        const [a1, a2, a3] = state.vecA;
+        const [b1, b2, b3] = state.vecB;
+        const dot = a1*b1 + a2*b2 + a3*b3;
+        const cross = [a2*b3 - a3*b2, a3*b1 - a1*b3, a1*b2 - a2*b1];
+        const magA = Math.hypot(a1, a2, a3);
+        const magB = Math.hypot(b1, b2, b3);
+        const angle = (magA && magB) ? fromRad(Math.acos(Math.max(-1, Math.min(1, dot / (magA * magB))))) : NaN;
+        document.getElementById('vecRes').innerHTML = `
+          <div><span class="text-slate-400">الضرب القياسي (A·B):</span><div class="mono text-base font-bold text-emerald-300" dir="ltr">${formatNumber(dot)}</div></div>
+          <div><span class="text-slate-400">الزاوية بينهما:</span><div class="mono text-base font-bold text-sky-300" dir="ltr">${isFinite(angle) ? formatNumber(angle) + '°' : '—'}</div></div>
+          <div><span class="text-slate-400">الضرب الاتجاهي (A×B):</span><div class="mono text-sm font-bold text-amber-300" dir="ltr">(${cross.map(formatNumber).join(', ')})</div></div>
+          <div><span class="text-slate-400">الأطوال:</span><div class="mono text-sm font-bold text-white" dir="ltr">|A|=${formatNumber(magA)} , |B|=${formatNumber(magB)}</div></div>
+        `;
+      }
+
+      // 6. COMPLEX
+      function renderComplexPanel(panel) {
+        panel.innerHTML = `
+          <h2 class="text-base font-bold text-white mb-3">الأعداد المركبة (Complex Numbers)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3" dir="ltr">
+            <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+              <div class="text-xs font-bold text-sky-400 mb-1.5 mono">z₁ = a + bi</div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="c_a" type="number" value="3" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white mono text-sm" />
+                <input id="c_b" type="number" value="4" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white mono text-sm" />
+              </div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
+              <div class="text-xs font-bold text-amber-400 mb-1.5 mono">z₂ = c + di</div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="c_c" type="number" value="1" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white mono text-sm" />
+                <input id="c_d" type="number" value="-2" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-white mono text-sm" />
+              </div>
+            </div>
+          </div>
+          <div id="cmplxRes" class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 text-xs space-y-2 mono" dir="ltr"></div>
+        `;
+        ['c_a','c_b','c_c','c_d'].forEach((id) => document.getElementById(id).addEventListener('input', updateComplex));
+        updateComplex();
+      }
+      function fmtC(re, im) { return `${formatNumber(re)} ${im >= 0 ? '+' : '−'} ${formatNumber(Math.abs(im))}i`; }
+      function updateComplex() {
+        const a = +document.getElementById('c_a').value || 0;
+        const b = +document.getElementById('c_b').value || 0;
+        const c = +document.getElementById('c_c').value || 0;
+        const d = +document.getElementById('c_d').value || 0;
+        const denom = c*c + d*d;
+        const r = Math.hypot(a, b);
+        const theta = fromRad(Math.atan2(b, a));
+        document.getElementById('cmplxRes').innerHTML = `
+          <div><span class="text-slate-400">z₁ + z₂ = </span><span class="text-emerald-300 font-bold">${fmtC(a+c, b+d)}</span></div>
+          <div><span class="text-slate-400">z₁ − z₂ = </span><span class="text-emerald-300 font-bold">${fmtC(a-c, b-d)}</span></div>
+          <div><span class="text-slate-400">z₁ × z₂ = </span><span class="text-sky-300 font-bold">${fmtC(a*c - b*d, a*d + b*c)}</span></div>
+          <div><span class="text-slate-400">z₁ ÷ z₂ = </span><span class="text-amber-300 font-bold">${denom ? fmtC((a*c + b*d)/denom, (b*c - a*d)/denom) : 'Math ERROR'}</span></div>
+          <div class="pt-2 border-t border-slate-800"><span class="text-slate-400">Polar z₁ (r∠θ) = </span><span class="text-indigo-300 font-bold">${formatNumber(r)} ∠ ${formatNumber(theta)}°</span></div>
+        `;
+      }
+
+      // 7. STATISTICS
+      function renderStatsPanel(panel) {
+        panel.innerHTML = `
+          <h2 class="text-base font-bold text-white mb-2">الإحصاء والانحدار الخطي (Statistics)</h2>
+          <label class="block text-xs text-slate-400 mb-1">القيم (مفصولة بفاصلة أو مسافة):</label>
+          <textarea id="statsInput" rows="2" dir="ltr" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sm text-white mono mb-3 focus:outline-none focus:border-sky-500">${escapeHtml(state.statsData)}</textarea>
+          <div id="statsCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3"></div>
+          <div class="pt-2 border-t border-slate-800">
+            <div class="text-xs font-bold text-sky-300 mb-1.5">الانحدار الخطي (y = a + bx)</div>
+            <div class="grid grid-cols-2 gap-2 mb-2" dir="ltr">
+              <input id="regX" value="${escapeHtml(state.statsX)}" placeholder="X values" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white mono" />
+              <input id="regY" value="${escapeHtml(state.statsY)}" placeholder="Y values" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white mono" />
+            </div>
+            <div id="regOut" class="text-xs mono text-amber-300" dir="ltr"></div>
+          </div>
+        `;
+        document.getElementById('statsInput').addEventListener('input', (e) => { state.statsData = e.target.value; updateStats(); });
+        document.getElementById('regX').addEventListener('input', (e) => { state.statsX = e.target.value; updateStats(); });
+        document.getElementById('regY').addEventListener('input', (e) => { state.statsY = e.target.value; updateStats(); });
+        updateStats();
+      }
+      function updateStats() {
+        const nums = state.statsData.split(/[\s,]+/).map(Number).filter((v) => !isNaN(v));
+        const cards = document.getElementById('statsCards');
+        if (!nums.length) { cards.innerHTML = `<div class="col-span-4 text-xs text-slate-500">أدخل قيماً رقمية صحيحة.</div>`; return; }
+        const n = nums.length;
+        const sum = nums.reduce((a, b) => a + b, 0);
+        const mean = sum / n;
+        const variancePop = nums.reduce((a, b) => a + (b - mean) ** 2, 0) / n;
+        const stdPop = Math.sqrt(variancePop);
+        const stdSamp = n > 1 ? Math.sqrt(nums.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : 0;
+        const sorted = [...nums].sort((a, b) => a - b);
+        const median = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+
+        const items = [
+          ['العدد (n)', n],
+          ['المتوسط (x̄)', formatNumber(mean)],
+          ['الوسيط (Med)', formatNumber(median)],
+          ['المجموع (Σx)', formatNumber(sum)],
+          ['الانحراف σ', formatNumber(stdPop)],
+          ['انحراف العينة s', formatNumber(stdSamp)],
+          ['الأدنى (Min)', formatNumber(sorted[0])],
+          ['الأعلى (Max)', formatNumber(sorted[n - 1])]
+        ];
+        cards.innerHTML = items.map(([l, v]) => `
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+            <div class="text-[10px] text-slate-400">${l}</div>
+            <div class="mono text-sm font-bold text-white">${v}</div>
+          </div>`).join('');
+
+        // Regression
+        const xs = state.statsX.split(/[\s,]+/).map(Number).filter((v) => !isNaN(v));
+        const ys = state.statsY.split(/[\s,]+/).map(Number).filter((v) => !isNaN(v));
+        const regOut = document.getElementById('regOut');
+        if (xs.length >= 2 && xs.length === ys.length) {
+          const m = xs.length;
+          const sx = xs.reduce((a, b) => a + b, 0);
+          const sy = ys.reduce((a, b) => a + b, 0);
+          const sxy = xs.reduce((a, x, i) => a + x * ys[i], 0);
+          const sx2 = xs.reduce((a, x) => a + x * x, 0);
+          const sy2 = ys.reduce((a, y) => a + y * y, 0);
+          const denom = m * sx2 - sx * sx;
+          if (Math.abs(denom) > 1e-12) {
+            const b = (m * sxy - sx * sy) / denom;
+            const a = (sy - b * sx) / m;
+            const rDen = Math.sqrt((m * sx2 - sx * sx) * (m * sy2 - sy * sy));
+            const r = rDen ? (m * sxy - sx * sy) / rDen : 0;
+            regOut.textContent = `y = ${formatNumber(a)} + ${formatNumber(b)}x   |   r = ${formatNumber(r)}   (R² = ${formatNumber(r * r)})`;
+          }
+        } else {
+          regOut.textContent = 'أدخل نفس عدد القيم في X و Y لحساب الانحدار.';
+        }
+      }
+
+      // 7b. DISTRIBUTIONS
+      function erfApprox(x) {
+        const sign = x >= 0 ? 1 : -1;
+        x = Math.abs(x);
+        const t = 1 / (1 + 0.3275911 * x);
+        const y = 1 - (((((1.061405429*t - 1.453152027)*t) + 1.421413741)*t - 0.284496736)*t + 0.254829592)*t * Math.exp(-x*x);
+        return sign * y;
+      }
+      function renderDistPanel(panel) {
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-white">التوزيعات الاحتمالية (Distributions)</h2>
+            <div class="flex gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+              <button data-dt="normal" class="px-2.5 py-1 rounded-lg text-xs font-bold ${state.distType === 'normal' ? 'bg-blue-600 text-white' : 'text-slate-400'}">الطبيعي</button>
+              <button data-dt="binom" class="px-2.5 py-1 rounded-lg text-xs font-bold ${state.distType === 'binom' ? 'bg-blue-600 text-white' : 'text-slate-400'}">ذو الحدين</button>
+              <button data-dt="poisson" class="px-2.5 py-1 rounded-lg text-xs font-bold ${state.distType === 'poisson' ? 'bg-blue-600 text-white' : 'text-slate-400'}">بواسون</button>
+            </div>
+          </div>
+          <div id="distInputs" class="grid grid-cols-3 gap-2 mb-3" dir="ltr"></div>
+          <div id="distOut" class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 grid grid-cols-2 gap-3 text-xs mono" dir="ltr"></div>`;
+        panel.querySelectorAll('[data-dt]').forEach(b => b.addEventListener('click', () => { state.distType = b.dataset.dt; renderDistPanel(panel); }));
+        const inp = document.getElementById('distInputs');
+        if (state.distType === 'normal') {
+          inp.innerHTML = `<div><label class="text-[11px] text-slate-400">x</label><input id="dn_x" type="number" value="1.96" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-white" /></div>
+            <div><label class="text-[11px] text-slate-400">μ (mean)</label><input id="dn_mu" type="number" value="0" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-white" /></div>
+            <div><label class="text-[11px] text-slate-400">σ (std)</label><input id="dn_sd" type="number" value="1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-white" /></div>`;
+          ['dn_x','dn_mu','dn_sd'].forEach(id => document.getElementById(id).addEventListener('input', updateDist));
+        } else if (state.distType === 'binom') {
+          inp.innerHTML = `<div><label class="text-[11px] text-slate-400">k (نجاح)</label><input id="db_k" type="number" value="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-white" /></div>
+            <div><label class="text-[11px] text-slate-400">n (محاولات)</label><input id="db_n" type="number" value="10" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-white" /></div>
+            <div><label class="text-[11px] text-slate-400">p (احتمال)</label><input id="db_p" type="number" step="0.05" value="0.5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-white" /></div>`;
+          ['db_k','db_n','db_p'].forEach(id => document.getElementById(id).addEventListener('input', updateDist));
+        } else {
+          inp.innerHTML = `<div><label class="text-[11px] text-slate-400">k</label><input id="dp_k" type="number" value="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-white" /></div>
+            <div class="col-span-2"><label class="text-[11px] text-slate-400">λ (lambda)</label><input id="dp_l" type="number" step="0.1" value="2.5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2 py-1.5 text-white" /></div>`;
+          ['dp_k','dp_l'].forEach(id => document.getElementById(id).addEventListener('input', updateDist));
+        }
+        updateDist();
+      }
+      function updateDist() {
+        const out = document.getElementById('distOut');
+        if (state.distType === 'normal') {
+          const x = +document.getElementById('dn_x').value || 0;
+          const mu = +document.getElementById('dn_mu').value || 0;
+          const sd = Math.max(1e-9, +document.getElementById('dn_sd').value || 1);
+          const z = (x - mu) / sd;
+          const pdf = (1 / (sd * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+          const cdf = 0.5 * (1 + erfApprox(z / Math.SQRT2));
+          out.innerHTML = `<div><span class="text-slate-400">PDF f(x)</span><div class="text-base font-bold text-sky-300">${pdf.toFixed(6)}</div></div>
+            <div><span class="text-slate-400">CDF P(X≤x)</span><div class="text-base font-bold text-emerald-300">${cdf.toFixed(6)}</div></div>`;
+        } else if (state.distType === 'binom') {
+          const k = Math.max(0, Math.round(+document.getElementById('db_k').value || 0));
+          const n = Math.max(1, Math.round(+document.getElementById('db_n').value || 1));
+          const p = Math.min(1, Math.max(0, +document.getElementById('db_p').value || 0));
+          const pmf = (kk) => nCr(n, kk) * Math.pow(p, kk) * Math.pow(1 - p, n - kk);
+          let cdf = 0; for (let i = 0; i <= Math.min(k, n); i++) cdf += pmf(i);
+          out.innerHTML = `<div><span class="text-slate-400">PMF P(X=${k})</span><div class="text-base font-bold text-sky-300">${pmf(k).toFixed(6)}</div></div>
+            <div><span class="text-slate-400">CDF P(X≤${k})</span><div class="text-base font-bold text-emerald-300">${cdf.toFixed(6)}</div></div>`;
+        } else {
+          const k = Math.max(0, Math.round(+document.getElementById('dp_k').value || 0));
+          const l = Math.max(1e-9, +document.getElementById('dp_l').value || 1);
+          const pmf = (kk) => Math.exp(-l) * Math.pow(l, kk) / factorial(kk);
+          let cdf = 0; for (let i = 0; i <= k; i++) cdf += pmf(i);
+          out.innerHTML = `<div><span class="text-slate-400">PMF P(X=${k})</span><div class="text-base font-bold text-sky-300">${pmf(k).toFixed(6)}</div></div>
+            <div><span class="text-slate-400">CDF P(X≤${k})</span><div class="text-base font-bold text-emerald-300">${cdf.toFixed(6)}</div></div>`;
+        }
+      }
+
+      // 7c. SPREADSHEET
+      function evalCell(ref, depth = 0) {
+        if (depth > 8) return NaN;
+        const raw = String(state.sheetData[ref] || '').trim();
+        if (!raw) return 0;
+        if (!raw.startsWith('=')) return parseFloat(raw) || 0;
+        let f = raw.slice(1).toUpperCase();
+        // SUM/AVG ranges e.g. SUM(A1:A3)
+        f = f.replace(/(SUM|AVG)\(([A-D][1-5]):([A-D][1-5])\)/g, (_, fn, sRef, eRef) => {
+          const c1 = sRef.charCodeAt(0), r1 = +sRef[1];
+          const c2 = eRef.charCodeAt(0), r2 = +eRef[1];
+          const vals = [];
+          for (let c = Math.min(c1,c2); c <= Math.max(c1,c2); c++) {
+            for (let r = Math.min(r1,r2); r <= Math.max(r1,r2); r++) {
+              vals.push(evalCell(String.fromCharCode(c)+r, depth+1));
+            }
+          }
+          const sum = vals.reduce((a,b) => a+b, 0);
+          return String(fn === 'AVG' ? sum / (vals.length || 1) : sum);
+        });
+        f = f.replace(/[A-D][1-5]/g, (m) => `(${evalCell(m, depth+1)})`);
+        try { return evalExpression(f); } catch (e) { return NaN; }
+      }
+      function renderSheetPanel(panel) {
+        const cols = ['A','B','C','D'], rows = [1,2,3,4,5];
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-white">جدول البيانات (Spreadsheet)</h2>
+              <p class="text-[11px] text-slate-400">يدعم الصيغ مثل <span class="mono text-sky-300" dir="ltr">=A1+B1</span> أو <span class="mono text-sky-300" dir="ltr">=SUM(A1:A3)</span> أو <span class="mono text-sky-300" dir="ltr">=AVG(B1:B3)</span></p>
+            </div>
+            <button id="exportCsvBtn" class="px-3 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-500/40 text-xs font-bold text-emerald-200">تصدير CSV</button>
+          </div>
+          <div class="overflow-x-auto scroll-thin rounded-xl border border-slate-700" dir="ltr">
+            <table class="w-full text-xs mono">
+              <thead class="bg-slate-800 text-slate-300"><tr><th class="p-1.5 w-8">#</th>${cols.map(c => `<th class="p-1.5">${c}</th>`).join('')}</tr></thead>
+              <tbody id="sheetBody">
+                ${rows.map(r => `<tr class="border-t border-slate-800">
+                  <td class="bg-slate-900 text-slate-500 text-center font-bold">${r}</td>
+                  ${cols.map(c => {
+                    const key = c + r;
+                    const val = state.sheetData[key] || '';
+                    const isF = val.startsWith('=');
+                    const disp = isF ? formatNumber(evalCell(key)) : val;
+                    return `<td class="p-0.5 border-l border-slate-800">
+                      <input data-cell="${key}" value="${escapeHtml(val)}" title="${escapeHtml(disp)}" class="w-full bg-slate-950/70 focus:bg-slate-900 px-1.5 py-1 text-white focus:outline-none focus:ring-1 focus:ring-sky-500 ${isF ? 'text-sky-300' : ''}" />
+                      ${isF ? `<div class="text-[9px] text-emerald-400 px-1.5 leading-tight">= ${escapeHtml(disp)}</div>` : ''}
+                    </td>`;
+                  }).join('')}
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+        panel.querySelectorAll('[data-cell]').forEach(inp => {
+          inp.addEventListener('change', () => {
+            state.sheetData[inp.dataset.cell] = inp.value;
+            renderSheetPanel(panel);
+          });
+        });
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          const csv = rows.map(r => cols.map(c => formatNumber(evalCell(c+r))).join(',')).join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'casio_sheet.csv';
+          a.click();
+          showToast('تم تصدير الجدول كملف CSV');
+        });
+      }
+
+      // 8. BASE-N
+      function renderBaseNPanel(panel) {
+        panel.innerHTML = `
+          <h2 class="text-base font-bold text-white mb-3">تحويل الأنظمة العددية (BASE-N)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3" dir="ltr">
+            <select id="baseFromSel" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white mono">
+              <option value="10" ${state.baseFrom === 10 ? 'selected' : ''}>DEC (10)</option>
+              <option value="16" ${state.baseFrom === 16 ? 'selected' : ''}>HEX (16)</option>
+              <option value="2" ${state.baseFrom === 2 ? 'selected' : ''}>BIN (2)</option>
+              <option value="8" ${state.baseFrom === 8 ? 'selected' : ''}>OCT (8)</option>
+            </select>
+            <input id="baseInput" value="${escapeHtml(state.baseVal)}" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white mono" />
+          </div>
+          <div id="baseOut" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3"></div>
+          <div class="pt-2.5 border-t border-slate-800">
+            <div class="text-xs font-bold text-slate-300 mb-2">العمليات المنطقية (Bitwise Logic)</div>
+            <div class="grid grid-cols-2 gap-2 mb-2" dir="ltr">
+              <input id="bitB" value="${escapeHtml(state.baseB)}" placeholder="العدد الثاني (DEC)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white mono" />
+              <div id="bitRes" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] text-emerald-300 mono flex items-center flex-wrap gap-2"></div>
+            </div>
+          </div>
+        `;
+        document.getElementById('baseFromSel').addEventListener('change', (e) => { state.baseFrom = +e.target.value; updateBaseN(); });
+        document.getElementById('baseInput').addEventListener('input', (e) => { state.baseVal = e.target.value.trim(); updateBaseN(); });
+        document.getElementById('bitB').addEventListener('input', (e) => { state.baseB = e.target.value.trim(); updateBaseN(); });
+        updateBaseN();
+      }
+      function updateBaseN() {
+        const dec = parseInt(state.baseVal, state.baseFrom);
+        const out = document.getElementById('baseOut');
+        if (isNaN(dec)) { out.innerHTML = `<div class="col-span-2 text-rose-400 text-xs">أدخل رقماً صالحاً للنظام المختار.</div>`; return; }
+        const cards = [
+          ['عشري (DEC)', dec.toString(10), 'text-sky-300'],
+          ['ثنائي (BIN)', (dec >>> 0).toString(2), 'text-emerald-300'],
+          ['ست عشري (HEX)', dec.toString(16).toUpperCase(), 'text-amber-300'],
+          ['ثماني (OCT)', dec.toString(8), 'text-indigo-300']
+        ];
+        out.innerHTML = cards.map(([l, v, c]) => `
+          <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+            <div class="text-[11px] text-slate-400 mb-1">${l}</div>
+            <div class="mono text-sm font-bold break-all ${c}" dir="ltr">${v}</div>
+          </div>`).join('');
+        const b = parseInt(state.baseB, 10) || 0;
+        const br = document.getElementById('bitRes');
+        if (br) br.textContent = `AND:${dec & b} | OR:${dec | b} | XOR:${dec ^ b} | NOT:${~dec}`;
+      }
+
+      // 9. UNIT CONVERTER & CONSTANTS
+      const CONSTANTS = [
+        ['c', 'سرعة الضوء في الفراغ', '299792458', 'm/s'],
+        ['g', 'تسارع الجاذبية الأرضية', '9.80665', 'm/s²'],
+        ['h', 'ثابت بلانك', '6.62607e-34', 'J·s'],
+        ['Nₐ', 'عدد أفوجادرو', '6.02214e23', 'mol⁻¹'],
+        ['R', 'ثابت الغازات العام', '8.31446', 'J/(mol·K)'],
+        ['G', 'ثابت الجذب العام', '6.6743e-11', 'm³/(kg·s²)'],
+        ['kB', 'ثابت بولتزمان', '1.38065e-23', 'J/K'],
+        ['e', 'شحنة الإلكترون', '1.60218e-19', 'C']
+      ];
+      function renderToolsPanel(panel) {
+        panel.innerHTML = `
+          <h2 class="text-base font-bold text-white mb-3">تحويل الوحدات والثوابت العلمية</h2>
+          <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2">
+              <select id="convCat" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+                <option value="len">الطول (كم ↔ ميل / متر ↔ قدم)</option>
+                <option value="temp">الحرارة (°C ↔ °F ↔ K)</option>
+                <option value="mass">الكتلة (كغ ↔ رطل)</option>
+                <option value="speed">السرعة (كم/س ↔ م/ث)</option>
+                <option value="press">الضغط (bar ↔ atm ↔ psi ↔ kPa)</option>
+                <option value="energy">الطاقة (J ↔ cal ↔ kWh)</option>
+                <option value="area">المساحة (m² ↔ ft² ↔ ha)</option>
+                <option value="vol">الحجم (L ↔ gal ↔ m³)</option>
+                <option value="data">التخزين (MB ↔ GB ↔ TB)</option>
+              </select>
+              <input id="convVal" type="number" value="100" dir="ltr" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white mono" />
+              <div id="convResult" class="bg-slate-950 border border-sky-500/30 rounded-xl px-3 py-2 text-xs text-sky-300 mono flex items-center" dir="ltr"></div>
+            </div>
+          </div>
+          <div class="text-xs font-bold text-slate-300 mb-2">الثوابت الفيزيائية (اضغط لإدراجها في الحاسبة)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto scroll-thin">
+            ${CONSTANTS.map(([sym, name, val, unit]) => `
+              <button data-const="${val}" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-right">
+                <div>
+                  <div class="text-xs font-bold text-white">${name} (<span class="mono text-amber-300">${sym}</span>)</div>
+                  <div class="text-[10px] text-slate-400 mono" dir="ltr">${val} ${unit}</div>
+                </div>
+                <span class="text-xs text-sky-400">+</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        const runConv = () => {
+          const cat = document.getElementById('convCat').value;
+          const v = parseFloat(document.getElementById('convVal').value) || 0;
+          const out = document.getElementById('convResult');
+          if (cat === 'len') out.textContent = `${(v * 0.621371).toFixed(3)} mi | ${(v * 3.28084).toFixed(2)} ft/m`;
+          else if (cat === 'temp') out.textContent = `${(v * 9/5 + 32).toFixed(2)} °F | ${(v + 273.15).toFixed(2)} K`;
+          else if (cat === 'mass') out.textContent = `${(v * 2.20462).toFixed(3)} lb`;
+          else if (cat === 'speed') out.textContent = `${(v / 3.6).toFixed(3)} m/s`;
+          else if (cat === 'press') out.textContent = `${(v * 0.9869).toFixed(3)} atm | ${(v * 14.5038).toFixed(2)} psi | ${(v * 100).toFixed(1)} kPa`;
+          else if (cat === 'energy') out.textContent = `${(v * 0.239006).toFixed(2)} cal | ${(v / 3.6e6).toExponential(2)} kWh`;
+          else if (cat === 'area') out.textContent = `${(v * 10.7639).toFixed(2)} ft² | ${(v / 10000).toFixed(4)} ha`;
+          else if (cat === 'vol') out.textContent = `${(v * 0.264172).toFixed(3)} gal | ${(v / 1000).toFixed(4)} m³`;
+          else if (cat === 'data') out.textContent = `${(v / 1024).toFixed(3)} GB | ${(v / 1048576).toFixed(6)} TB`;
+        };
+        document.getElementById('convCat').addEventListener('change', runConv);
+        document.getElementById('convVal').addEventListener('input', runConv);
+        runConv();
+        panel.querySelectorAll('[data-const]').forEach((b) => {
+          b.addEventListener('click', () => { insertToken(b.dataset.const); showToast('تم إدراج الثابت في الحاسبة'); });
+        });
+      }
+
+      // ================== AI MATH ASSISTANT ==================
+      function addAiMessage(role, html) {
+        state.aiChat.push({ role, html });
+        renderAiMessages();
+      }
+
+      function renderAiMessages() {
+        const box = document.getElementById('aiMessages');
+        box.innerHTML = state.aiChat.map((m) => `
+          <div class="flex ${m.role === 'user' ? 'justify-start' : 'justify-end'}">
+            <div class="max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed ${
+              m.role === 'user'
+                ? 'bg-blue-600/25 border border-blue-500/35 text-white'
+                : 'bg-slate-900/95 border border-slate-700/90 text-slate-200'
+            }">${m.html}</div>
+          </div>
+        `).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function sendAiMessage(text) {
+        const q = String(text || '').trim();
+        const hasImg = !!state.aiImageBase64;
+        if (!q && !hasImg) return;
+        addAiMessage('user', (hasImg ? '<div>[صورة معادلة مرفقة]</div>' : '') + escapeHtml(q || 'حل المعادلة الموجودة في الصورة خطوة بخطوة'));
+
+        const imgData = state.aiImageBase64;
+        const imgMime = state.aiImageMime;
+        if (hasImg) clearAiImage();
+
+        // Optional live Gemini API if user configured key
+        if (state.geminiApiKey) {
+          try {
+            const parts = [{
+              text: `أنت معلم رياضيات ذكي مدمج في حاسبة علمية Casio. أجب بالعربية بوضوح واختصار مع عرض الخطوات الرياضية. التعبير الحالي على الشاشة هو: ${state.expr} = ${state.resultText}. سؤال المستخدم: ${q || 'اقرأ المعادلة في الصورة وحلها خطوة بخطوة'}`
+            }];
+            if (imgData) parts.push({ inline_data: { mime_type: imgMime || 'image/jpeg', data: imgData } });
+            const resp = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts }] })
+              }
+            );
+            if (resp.ok) {
+              const data = await resp.json();
+              const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (reply) {
+                addAiMessage('ai', escapeHtml(reply).replace(/\n/g, '<br>'));
+                return;
+              }
+            }
+          } catch (e) {
+            // Fall through smoothly to built-in local AI
+          }
+        }
+
+        if (imgData && !state.geminiApiKey) {
+          addAiMessage('ai', 'لتحليل صور المعادلات (OCR) يرجى إضافة مفتاح <strong>Gemini API</strong> من زر <strong>إعدادات الذكاء الاصطناعي</strong> في الأعلى.');
+          return;
+        }
+        const localReply = solveWithLocalAi(q);
+        addAiMessage('ai', localReply);
+      }
+
+      function solveWithLocalAi(q) {
+        const lower = q.toLowerCase();
+
+        // 1. Explain current calculation
+        if (/الحالية|النتيجة الحالية|explain current|current/.test(q)) {
+          if (!state.expr.trim()) return 'الشاشة فارغة حالياً. أدخل أي عملية حسابية وسأشرحها لك خطوة بخطوة!';
+          let val;
+          try { val = evalExpression(state.expr); } catch (e) { val = NaN; }
+          const frac = isFinite(val) ? toFraction(val) : null;
+          return `
+            <div class="font-bold text-sky-300 mb-1">تحليل التعبير الحالي:</div>
+            <div class="mono bg-slate-950 px-2.5 py-1.5 rounded-lg mb-2" dir="ltr">${escapeHtml(state.expr)} = ${escapeHtml(state.resultText)}</div>
+            <ul class="list-disc pr-4 space-y-1 text-slate-300">
+              <li>وحدة الزاوية المستخدمة: <strong>${state.angleUnit === 'D' ? 'الدرجات (DEG)' : state.angleUnit === 'R' ? 'الراديان (RAD)' : 'الغراديان (GRAD)'}</strong>.</li>
+              ${frac && frac.d > 1 && frac.d <= 9999 ? `<li>الصيغة الكسرية التقريبية الدقيقة: <span class="mono text-amber-300" dir="ltr">${frac.n}/${frac.d}</span>.</li>` : ''}
+              <li>يمكنك الضغط على <span class="mono text-amber-300">S↔D</span> للتبديل بين الكسر والعشري، أو <span class="mono text-amber-300">ENG</span> للصيغة الهندسية.</li>
+            </ul>
+          `;
+        }
+
+        // 2. Quadratic equation
+        const quadMatch = q.match(/(-?\d*\.?\d*)\s*x\^2\s*([+-]\s*\d*\.?\d*)\s*x\s*([+-]\s*\d*\.?\d*)\s*=\s*0/i)
+          || q.match(/(-?\d*\.?\d*)\s*x\^2\s*([+-]\s*\d*\.?\d*)\s*=\s*0/i);
+        if (quadMatch) {
+          const parseCoef = (s) => {
+            s = (s || '').replace(/\s+/g, '');
+            if (s === '' || s === '+') return 1;
+            if (s === '-') return -1;
+            return parseFloat(s);
+          };
+          const a = parseCoef(quadMatch[1]);
+          let b = 0, c = 0;
+          if (quadMatch.length === 4) {
+            b = parseCoef(quadMatch[2]);
+            c = parseCoef(quadMatch[3]);
+          } else {
+            c = parseCoef(quadMatch[2]);
+          }
+          const delta = b * b - 4 * a * c;
+          let steps = `<div class="font-bold text-emerald-300 mb-1">حل المعادلة التربيعية خطوة بخطوة:</div>
+            <div class="mono text-slate-300 mb-1" dir="ltr">${a}x² ${b >= 0 ? '+' : ''}${b}x ${c >= 0 ? '+' : ''}${c} = 0</div>
+            <div>1. حساب المميّز: <span class="mono text-amber-300" dir="ltr">Δ = b² - 4ac = (${b})² - 4(${a})(${c}) = ${formatNumber(delta)}</span></div>`;
+          if (delta > 0) {
+            const x1 = (-b + Math.sqrt(delta)) / (2 * a);
+            const x2 = (-b - Math.sqrt(delta)) / (2 * a);
+            steps += `<div>2. بما أن <span class="mono">Δ &gt; 0</span> يوجد جذران حقيقيان:</div>
+              <div class="mono text-sky-300 font-bold mt-1" dir="ltr">x₁ = ${formatNumber(x1)} , x₂ = ${formatNumber(x2)}</div>`;
+          } else if (Math.abs(delta) < 1e-12) {
+            steps += `<div>2. جذر حقيقي مكرر: <span class="mono text-sky-300 font-bold" dir="ltr">x = ${formatNumber(-b / (2 * a))}</span></div>`;
+          } else {
+            const re = -b / (2 * a), im = Math.sqrt(-delta) / (2 * a);
+            steps += `<div>2. بما أن <span class="mono">Δ &lt; 0</span> الجذران مركبان:</div>
+              <div class="mono text-indigo-300 font-bold mt-1" dir="ltr">x₁ = ${formatNumber(re)} + ${formatNumber(im)}i , x₂ = ${formatNumber(re)} - ${formatNumber(im)}i</div>`;
+          }
+          return steps;
+        }
+
+        // 3. Derivative
+        if (/اشتق|مشتق|derivative|deriv/.test(lower)) {
+          const expr = q.replace(/^(اشتق|أوجد مشتقة|مشتقة|derivative of|deriv)\s*/i, '').trim();
+          const sym = symbolicDerivative(expr);
+          if (sym) {
+            return `<div class="font-bold text-sky-300 mb-1">الاشتقاق الرمزي خطوة بخطوة:</div>
+              <div class="mono bg-slate-950 p-2 rounded-lg" dir="ltr">d/dx (${escapeHtml(expr)}) = <span class="text-emerald-300 font-bold">${escapeHtml(sym)}</span></div>
+              <div class="text-[11px] text-slate-400 mt-1">تم تطبيق قاعدة القوة: <span class="mono" dir="ltr">d/dx(xⁿ) = n·xⁿ⁻¹</span>.</div>`;
+          }
+        }
+
+        // 4. Definite Integral
+        const intMatch = q.match(/(?:كامل|تكامل|integrate)\s+(.+?)\s+(?:من|from)\s+(-?\d+\.?\d*)\s+(?:إلى|الى|to)\s+(-?\d+\.?\d*)/i);
+        if (intMatch) {
+          try {
+            const expr = intMatch[1].trim();
+            const a = intMatch[2], b = intMatch[3];
+            const val = evalExpression(`integ(${expr}, ${a}, ${b})`);
+            return `<div class="font-bold text-indigo-300 mb-1">حساب التكامل المحدود (قاعدة سيمبسون):</div>
+              <div class="mono bg-slate-950 p-2 rounded-lg" dir="ltr">∫[${a}→${b}] (${escapeHtml(expr)}) dx ≈ <span class="text-emerald-300 font-bold">${formatNumber(val)}</span></div>
+              <div class="text-[11px] text-slate-400 mt-1">تم إرساله أيضاً إلى شاشة الحاسبة.</div>`;
+          } catch (e) {}
+        }
+
+        // 5. Base conversion
+        const binMatch = q.match(/(-?\d+)\s*(?:إلى|الى|to)\s*(ثنائي|binary|hex|ست عشري|ثماني|oct)/i);
+        if (binMatch) {
+          const n = parseInt(binMatch[1], 10);
+          return `<div class="font-bold text-amber-300 mb-1">تحويل العدد <span class="mono">${n}</span>:</div>
+            <div class="mono space-y-0.5 text-slate-200" dir="ltr">
+              <div>DEC: ${n}</div>
+              <div>BIN: ${(n >>> 0).toString(2)}</div>
+              <div>HEX: ${n.toString(16).toUpperCase()}</div>
+              <div>OCT: ${n.toString(8)}</div>
+            </div>`;
+        }
+
+        // 6. Statistics average/mean
+        if (/متوسط|معدل|mean|average/.test(lower)) {
+          const nums = q.match(/-?\d+(?:\.\d+)?/g);
+          if (nums && nums.length >= 2) {
+            const arr = nums.map(Number);
+            const sum = arr.reduce((a, b) => a + b, 0);
+            const mean = sum / arr.length;
+            return `<div class="font-bold text-emerald-300 mb-1">التحليل الإحصائي السريع:</div>
+              <div>1. المجموع: <span class="mono">${formatNumber(sum)}</span></div>
+              <div>2. العدد: <span class="mono">${arr.length}</span></div>
+              <div>3. المتوسط: <span class="mono text-sky-300 font-bold">${formatNumber(mean)}</span></div>`;
+          }
+        }
+
+        // 7. Try evaluating raw expression
+        const cleanedExpr = q.replace(/^(احسب|ما هو|ما ناتج|calculate|what is)\s*/i, '').replace(/[؟?]/g, '').trim();
+        try {
+          const v = evalExpression(cleanedExpr);
+          if (isFinite(v) && !isNaN(v)) {
+            state.expr = cleanedExpr;
+            state.resultRaw = v;
+            state.resultText = formatNumber(v);
+            state.ans = v;
+            updateLcd();
+            return `<div class="font-bold text-emerald-300 mb-1">تم الحساب وإرسال النتيجة للشاشة:</div>
+              <div class="mono bg-slate-950 px-3 py-2 rounded-lg text-base font-bold text-sky-300" dir="ltr">${escapeHtml(cleanedExpr)} = ${escapeHtml(state.resultText)}</div>`;
+          }
+        } catch (e) {}
+
+        return `فهمت سؤالك! يمكنك كتابة:
+          <ul class="list-disc pr-4 mt-1 space-y-1 text-slate-300">
+            <li>تعبير رياضي مباشر مثل <span class="mono text-sky-300" dir="ltr">sin(45) + cos(45)</span></li>
+            <li>معادلة تربيعية مثل <span class="mono text-sky-300" dir="ltr">حل المعادلة 2x^2 - 5x + 2 = 0</span></li>
+            <li>اشتقاق مثل <span class="mono text-sky-300" dir="ltr">اشتق x^3 + 4x</span></li>
+            <li>تكامل مثل <span class="mono text-sky-300" dir="ltr">كامل x^2 من 0 إلى 3</span></li>
+            <li>أو تحويل عدد مثل <span class="mono text-sky-300" dir="ltr">حول 255 إلى ثنائي</span></li>
+          </ul>`;
+      }
+
+      document.getElementById('aiForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('aiInput');
+        const val = inp.value;
+        inp.value = '';
+        sendAiMessage(val);
+      });
+      document.querySelectorAll('[data-ai-prompt]').forEach((b) => {
+        b.addEventListener('click', () => sendAiMessage(b.dataset.aiPrompt));
+      });
+      document.getElementById('explainCurrentBtn').addEventListener('click', () => {
+        sendAiMessage('اشرح العملية الحسابية الحالية خطوة بخطوة');
+      });
+      function clearAiImage() {
+        state.aiImageBase64 = null;
+        state.aiImageMime = null;
+        const wrap = document.getElementById('aiImagePreviewWrap');
+        if (wrap) { wrap.classList.add('hidden'); wrap.classList.remove('flex'); }
+        const fileInp = document.getElementById('aiImageFile');
+        if (fileInp) fileInp.value = '';
+      }
+      document.getElementById('aiUploadImgBtn').addEventListener('click', () => document.getElementById('aiImageFile').click());
+      document.getElementById('removeAiImageBtn').addEventListener('click', clearAiImage);
+      document.getElementById('aiImageFile').addEventListener('change', (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || '');
+          const parts = res.split(',');
+          state.aiImageMime = file.type || 'image/jpeg';
+          state.aiImageBase64 = parts[1] || '';
+          document.getElementById('aiImageThumb').src = res;
+          const wrap = document.getElementById('aiImagePreviewWrap');
+          wrap.classList.remove('hidden'); wrap.classList.add('flex');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      let activeRec = null;
+      let isListening = false;
+      const voiceBtn = document.getElementById('aiVoiceBtn');
+      function setVoiceUi(listening) {
+        isListening = listening;
+        if (!voiceBtn) return;
+        voiceBtn.classList.toggle('bg-rose-600', listening);
+        voiceBtn.classList.toggle('border-rose-400', listening);
+        voiceBtn.classList.toggle('animate-pulse', listening);
+        voiceBtn.classList.toggle('bg-slate-800', !listening);
+        voiceBtn.title = listening ? 'اضغط لإيقاف التسجيل' : 'إدخال صوتي بالعربية';
+      }
+      voiceBtn.addEventListener('click', () => {
+        if (isListening && activeRec) {
+          try { activeRec.stop(); } catch (e) {}
+          setVoiceUi(false);
+          return;
+        }
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          showToast('متصفحك لا يدعم الإدخال الصوتي (استخدم Chrome أو Edge)');
+          addAiMessage('ai', 'متصفحك الحالي لا يدعم ميزة التعرف على الصوت (Web Speech API). يُنصح باستخدام متصفح <strong>Google Chrome</strong> أو <strong>Microsoft Edge</strong> بعد فتح الملف مباشرةً.');
+          return;
+        }
+        try {
+          const rec = new SR();
+          activeRec = rec;
+          rec.lang = 'ar-SA';
+          rec.interimResults = true;
+          rec.continuous = false;
+          rec.maxAlternatives = 1;
+          setVoiceUi(true);
+          showToast('🎙️ تكلّم الآن... (اضغط مجدداً للإيقاف)');
+
+          let finalText = '';
+          rec.onresult = (e) => {
+            let interim = '';
+            for (let i = e.resultIndex; i < e.results.length; i++) {
+              const t = e.results[i][0].transcript;
+              if (e.results[i].isFinal) finalText += t;
+              else interim += t;
+            }
+            const inp = document.getElementById('aiInput');
+            if (inp) inp.value = (finalText + interim).trim();
+          };
+          rec.onend = () => {
+            setVoiceUi(false);
+            activeRec = null;
+            if (finalText.trim()) showToast('✅ تم تحويل الصوت إلى نص — اضغط إرسال');
+          };
+          rec.onerror = (err) => {
+            setVoiceUi(false);
+            activeRec = null;
+            const code = err && err.error ? err.error : 'unknown';
+            const map = {
+              'not-allowed': 'تم منع الوصول إلى الميكروفون. اسمح بإذن الميكروفون أو افتح ملف HTML مباشرةً في Chrome/Edge.',
+              'service-not-allowed': 'خدمة التعرف الصوتي محجوبة داخل نافذة المعاينة المدمجة. افتح التطبيق في متصفح Chrome/Edge مباشرةً.',
+              'no-speech': 'لم يتم التقاط أي صوت. اقترب من الميكروفون وتكلّم بوضوح.',
+              'audio-capture': 'لم يتم العثور على ميكروفون متصل بجهازك.',
+              'network': 'خطأ في الشبكة أثناء التعرف على الصوت.'
+            };
+            const msg = map[code] || `تعذر التعرف على الصوت (${code})`;
+            showToast(msg);
+            if (code === 'not-allowed' || code === 'service-not-allowed') {
+              addAiMessage('ai', `⚠️ ${msg}`);
+            }
+          };
+          rec.start();
+        } catch (err) {
+          setVoiceUi(false);
+          activeRec = null;
+          showToast('تعذر تشغيل الميكروفون في نافذة المعاينة الحالية');
+        }
+      });
+
+      document.getElementById('clearAiChatBtn').addEventListener('click', () => {
+        state.aiChat = [];
+        addAiMessage('ai', 'أهلاً بك! تم مسح المحادثة. اسألني أي سؤال رياضي أو اضغط "اشرح بالذكاء الاصطناعي".');
+      });
+
+      // ================== COLOR THEMES ==================
+      const THEME_PRESETS = [
+        {
+          id: 'classic',
+          name: 'كلاسيكي داكن',
+          body: '#1c1f26',
+          body2: '#2b2f38',
+          accent: '#3b82f6',
+          accent2: '#4f46e5',
+          lcdBg: '#dbe5d5',
+          lcdInk: '#122117',
+          appBg: '#0b1019',
+          brandText: '#ffffff',
+          swatch: ['#1c1f26', '#3b82f6', '#dbe5d5']
+        },
+        {
+          id: 'midnight',
+          name: 'أزرق ملكي',
+          body: '#0f1c34',
+          body2: '#1b2f54',
+          accent: '#06b6d4',
+          accent2: '#2563eb',
+          lcdBg: '#d8ecf5',
+          lcdInk: '#0a2033',
+          appBg: '#070f1f',
+          brandText: '#ffffff',
+          swatch: ['#0f1c34', '#06b6d4', '#d8ecf5']
+        },
+        {
+          id: 'emerald',
+          name: 'زمردي احترافي',
+          body: '#112521',
+          body2: '#1b3b34',
+          accent: '#10b981',
+          accent2: '#059669',
+          lcdBg: '#d7efe5',
+          lcdInk: '#0b261e',
+          appBg: '#071412',
+          brandText: '#ffffff',
+          swatch: ['#112521', '#10b981', '#d7efe5']
+        },
+        {
+          id: 'rose',
+          name: 'وردي أنيق',
+          body: '#351c29',
+          body2: '#4f283d',
+          accent: '#ec4899',
+          accent2: '#be185d',
+          lcdBg: '#f6dfe9',
+          lcdInk: '#2f1120',
+          appBg: '#190b13',
+          brandText: '#ffffff',
+          swatch: ['#351c29', '#ec4899', '#f6dfe9']
+        },
+        {
+          id: 'white',
+          name: 'أبيض ClassWiz',
+          body: '#e5e7eb',
+          body2: '#f8fafc',
+          accent: '#2563eb',
+          accent2: '#1d4ed8',
+          lcdBg: '#e2eadc',
+          lcdInk: '#111d15',
+          appBg: '#111827',
+          brandText: '#111827',
+          swatch: ['#e5e7eb', '#2563eb', '#e2eadc']
+        },
+        {
+          id: 'gold',
+          name: 'كربون ذهبي',
+          body: '#1a1714',
+          body2: '#2c261f',
+          accent: '#eab308',
+          accent2: '#b45309',
+          lcdBg: '#eae4ce',
+          lcdInk: '#241e0d',
+          appBg: '#0c0a09',
+          brandText: '#fef3c7',
+          swatch: ['#1a1714', '#eab308', '#eae4ce']
+        }
+      ];
+
+      function shadeHex(hex, percent) {
+        try {
+          const num = parseInt(hex.replace('#', ''), 16);
+          const amt = Math.round(2.55 * percent);
+          const R = Math.min(255, Math.max(0, (num >> 16) + amt));
+          const G = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amt));
+          const B = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+          return '#' + ((1 << 24) + (R << 16) + (G << 8) + B).toString(16).slice(1);
+        } catch (e) { return hex; }
+      }
+
+      function hexLuminance(hex) {
+        try {
+          const n = parseInt(hex.replace('#', ''), 16);
+          const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+          return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        } catch (e) { return 0.2; }
+      }
+
+      function applyThemeColors(cfg) {
+        const root = document.documentElement.style;
+        const body2 = cfg.body2 || shadeHex(cfg.body, 12);
+        const bodyDark = shadeHex(cfg.body, -12);
+        const accent2 = cfg.accent2 || shadeHex(cfg.accent, -16);
+        const appBg2 = shadeHex(cfg.appBg, 8);
+        const brandText = cfg.brandText || (hexLuminance(cfg.body) > 0.62 ? '#111827' : '#ffffff');
+
+        root.setProperty('--calc-body', `linear-gradient(160deg, ${body2} 0%, ${cfg.body} 55%, ${bodyDark} 100%)`);
+        root.setProperty('--accent', cfg.accent);
+        root.setProperty('--accent-2', accent2);
+        root.setProperty('--key-exe', `linear-gradient(180deg, ${cfg.accent} 0%, ${accent2} 100%)`);
+        root.setProperty('--lcd-bg', cfg.lcdBg);
+        root.setProperty('--lcd-ink', cfg.lcdInk);
+        root.setProperty('--app-bg', `radial-gradient(circle at 12% 15%, ${cfg.accent}24, transparent 34%), radial-gradient(circle at 88% 82%, ${accent2}26, transparent 36%), linear-gradient(180deg, ${cfg.appBg} 0%, ${appBg2} 100%)`);
+        root.setProperty('--calc-brand-text', brandText);
+        if (cfg.keyNum) {
+          root.setProperty('--key-num', `linear-gradient(180deg, ${shadeHex(cfg.keyNum, 8)} 0%, ${shadeHex(cfg.keyNum, -10)} 100%)`);
+          root.setProperty('--key-num-text', hexLuminance(cfg.keyNum) > 0.55 ? '#141923' : '#f8fafc');
+        }
+        if (cfg.keyOp) {
+          root.setProperty('--key-op', `linear-gradient(180deg, ${shadeHex(cfg.keyOp, 8)} 0%, ${shadeHex(cfg.keyOp, -12)} 100%)`);
+        }
+        if (cfg.keySci) {
+          root.setProperty('--key-sci', `linear-gradient(180deg, ${shadeHex(cfg.keySci, 10)} 0%, ${shadeHex(cfg.keySci, -12)} 100%)`);
+          root.setProperty('--key-sci-text', hexLuminance(cfg.keySci) > 0.55 ? '#111827' : '#f3f6fb');
+        }
+
+        // Sync pickers if present
+        const pBody = document.getElementById('pickBodyColor');
+        if (pBody) {
+          pBody.value = cfg.body;
+          document.getElementById('pickAccentColor').value = cfg.accent;
+          document.getElementById('pickLcdBgColor').value = cfg.lcdBg;
+          document.getElementById('pickLcdInkColor').value = cfg.lcdInk;
+          document.getElementById('pickAppBgColor').value = cfg.appBg;
+        }
+      }
+
+      function renderThemePresets() {
+        const grid = document.getElementById('themePresetsGrid');
+        if (!grid) return;
+        grid.innerHTML = THEME_PRESETS.map((t) => `
+          <button data-preset="${t.id}" class="theme-swatch p-2.5 rounded-xl bg-slate-900/90 border ${state.themeId === t.id && !state.customColors ? 'active border-sky-400' : 'border-slate-700'} text-right flex flex-col gap-1.5">
+            <div class="flex items-center gap-1">
+              ${t.swatch.map((c) => `<span class="w-4 h-4 rounded-full border border-white/20" style="background:${c}"></span>`).join('')}
+            </div>
+            <span class="text-xs font-bold text-slate-100">${t.name}</span>
+          </button>
+        `).join('');
+        grid.querySelectorAll('[data-preset]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const p = THEME_PRESETS.find((x) => x.id === b.dataset.preset);
+            if (!p) return;
+            state.themeId = p.id;
+            state.customColors = null;
+            state.lcdDark = false;
+            applyThemeColors(p);
+            updateLcd();
+            renderThemePresets();
+            persistState();
+            showToast(`تم تطبيق ثيم: ${p.name}`);
+          });
+        });
+      }
+
+      function loadSavedTheme() {
+        if (state.customColors) {
+          applyThemeColors(state.customColors);
+        } else {
+          const p = THEME_PRESETS.find((x) => x.id === state.themeId) || THEME_PRESETS[0];
+          applyThemeColors(p);
+        }
+      }
+
+      document.getElementById('openThemeModalBtn').addEventListener('click', () => {
+        renderThemePresets();
+        renderSavedThemes();
+        loadSavedTheme();
+        const modal = document.getElementById('themeModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      ['closeThemeModal', 'doneThemeBtn'].forEach((id) => {
+        document.getElementById(id).addEventListener('click', () => {
+          const modal = document.getElementById('themeModal');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+      });
+      document.getElementById('resetThemeBtn').addEventListener('click', () => {
+        state.themeId = 'classic';
+        state.customColors = null;
+        state.lcdDark = false;
+        applyThemeColors(THEME_PRESETS[0]);
+        renderThemePresets();
+        updateLcd();
+        persistState();
+        showToast('تمت إعادة الألوان الافتراضية');
+      });
+
+      function renderSavedThemes() {
+        const list = document.getElementById('savedThemesList');
+        if (!list) return;
+        list.innerHTML = state.savedThemes.map((t, i) => `
+          <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] text-slate-200">
+            <button type="button" data-apply-saved="${i}" class="hover:text-sky-300 font-bold">${escapeHtml(t.name)}</button>
+            <button type="button" data-del-saved="${i}" class="text-rose-400 hover:text-rose-300">×</button>
+          </span>`).join('');
+        list.querySelectorAll('[data-apply-saved]').forEach(b => b.addEventListener('click', () => {
+          const t = state.savedThemes[+b.dataset.applySaved];
+          if (!t) return;
+          state.customColors = { ...t.colors };
+          state.themeId = 'custom';
+          applyThemeColors(state.customColors);
+          persistState();
+          showToast(`تم تطبيق: ${t.name}`);
+        }));
+        list.querySelectorAll('[data-del-saved]').forEach(b => b.addEventListener('click', () => {
+          state.savedThemes.splice(+b.dataset.delSaved, 1);
+          persistState();
+          renderSavedThemes();
+        }));
+      }
+      document.getElementById('saveCustomThemeBtn').addEventListener('click', () => {
+        const name = document.getElementById('customThemeName').value.trim();
+        if (!name) { showToast('اكتب اسماً للقالب أولاً'); return; }
+        const colors = {
+          body: document.getElementById('pickBodyColor').value,
+          accent: document.getElementById('pickAccentColor').value,
+          lcdBg: document.getElementById('pickLcdBgColor').value,
+          lcdInk: document.getElementById('pickLcdInkColor').value,
+          appBg: document.getElementById('pickAppBgColor').value,
+          keyNum: document.getElementById('pickKeyNumColor').value,
+          keyOp: document.getElementById('pickKeyOpColor').value,
+          keySci: document.getElementById('pickKeySciColor').value
+        };
+        state.savedThemes.unshift({ name, colors });
+        document.getElementById('customThemeName').value = '';
+        persistState();
+        renderSavedThemes();
+        showToast(`تم حفظ القالب: ${name}`);
+      });
+
+      ['pickBodyColor', 'pickAccentColor', 'pickLcdBgColor', 'pickLcdInkColor', 'pickAppBgColor', 'pickKeyNumColor', 'pickKeyOpColor', 'pickKeySciColor'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          const custom = {
+            body: document.getElementById('pickBodyColor').value,
+            accent: document.getElementById('pickAccentColor').value,
+            lcdBg: document.getElementById('pickLcdBgColor').value,
+            lcdInk: document.getElementById('pickLcdInkColor').value,
+            appBg: document.getElementById('pickAppBgColor').value,
+            keyNum: document.getElementById('pickKeyNumColor').value,
+            keyOp: document.getElementById('pickKeyOpColor').value,
+            keySci: document.getElementById('pickKeySciColor').value
+          };
+          state.themeId = 'custom';
+          state.customColors = custom;
+          state.lcdDark = false;
+          applyThemeColors(custom);
+          renderThemePresets();
+          updateLcd();
+          persistState();
+        });
+      });
+
+      // ================== INIT ==================
+      document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      updateAiStatus();
+      renderModePanel();
+      updateLcd();
+      addAiMessage('ai', 'مرحباً بك في <strong>Casio ClassWiz AI</strong>! يمكنك إجراء أي عملية علمية أو رسوم بيانية أو مصفوفات، أو كتابة سؤالك هنا بالعربية وسأحله لك خطوة بخطوة.');
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
